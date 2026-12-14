@@ -20,6 +20,9 @@ def check(browser, url, width):
     assert table.evaluate("e => e.scrollWidth <= e.clientWidth")
     page.get_by_role("button", name="More stats").click()
     expect(page.get_by_text("HOMETOWN", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Compare", exact=True).click()
+    matchup = page.locator(".matchup")
+    expect(matchup.get_by_text("Tie", exact=True)).to_have_count(6)
     page.get_by_role("button", name="Sim to Next Year").click()
     page.get_by_role("button", name="Advance season").click()
     page.get_by_role("button", name="Starting five").click()
@@ -49,6 +52,26 @@ def check(browser, url, width):
     expect(page.get_by_text("Saved 1", exact=True)).to_be_visible()
     expect(page.get_by_text("Arrivals (1)", exact=True)).to_be_visible()
     expect(page.get_by_text("Position depth", exact=True)).to_be_visible()
+    expect(matchup.get_by_text("2027–28 plan")).to_be_visible()
+    assert matchup.evaluate("table => table.getBoundingClientRect().right <= innerWidth")
+    for index, row in enumerate(matchup.locator("tbody tr").all()):
+        cells = row.locator("td")
+        before, after = [float(text.split()[0]) for text in cells.all_inner_texts()]
+        if before == after:
+            expect(row.get_by_text("Tie")).to_be_visible()
+        else:
+            winner = (min if index == 5 else max)(before, after)
+            expect(cells.nth(int(after == winner))).to_contain_text(f"Leads by {abs(after-before):.1f}")
+    page.get_by_role("button", name="My Roster").click()
+    page.get_by_role("button", name="Reset season").click()
+    page.get_by_role("dialog").get_by_role("button", name="Reset season").click()
+    page.get_by_role("button", name="Sim to Next Year").click()
+    for checkbox in page.get_by_role("checkbox").all():
+        checkbox.check()
+    page.get_by_role("button", name="Advance season").click()
+    page.get_by_role("button", name="Compare", exact=True).click()
+    expect(matchup.get_by_text("No data", exact=True)).to_have_count(6)
+    expect(matchup.locator(".winner")).to_have_count(0)
     assert not errors, errors
     page.close()
 

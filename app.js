@@ -87,6 +87,61 @@ function rosterChanges(){
   const count=(roster,pos)=>roster.filter(id=>P[id][3]?.includes(pos)).length
   return `<div class="changes"><div><h3>Arrivals (${arrivals.length})</h3><p>${names(arrivals)}</p></div><div><h3>Departures (${departures.length})</h3><p>${names(departures)}</p></div><div><h3>Position depth</h3><p>Original → current</p>${positions.map(pos=>`<span class="pos ${pos}">${pos} ${count(baseline,pos)} → ${count(s.roster,pos)}</span>`).join(' ')}</div></div>`
 }
-function comparison(){let sets=[original(),s.roster,...s.saved];return `<section><div class=tools><h2>Compare rosters</h2><button class=push onclick="snapshot()">Save current roster</button></div>${rosterChanges()}<p style="margin:0 22px 20px">Sums of individual 2026–27 per-game averages. These totals do not predict team performance. Players without stats are excluded from totals.</p><div class=scroll><table><thead><tr><th>ROSTER</th><th>PLAYERS</th><th>WITH STATS</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th></th></tr></thead><tbody>${sets.map((r,j)=>`<tr onclick="lineup(${j})"><td>${['Original','Current'][j]||'Saved '+(j-1)}</td><td>${r.length}</td><td>${r.filter(i=>P[i][8]).length}</td>${[10,11,12,13,14].map(k=>`<td>${r.reduce((a,i)=>a+(+P[i][k]||0),0).toFixed(1)}</td>`).join('')}<td>${j>1?`<button onclick="event.stopPropagation();s.saved.splice(${j-2},1);render()">Delete</button>`:'View'}</td></tr>`).join('')}</tbody></table></div></section>`}
+const comparisonStats = [
+  ['Points', 10], ['Rebounds', 11], ['Assists', 12],
+  ['Steals', 13], ['Blocks', 14], ['Turnovers', 15]
+]
+
+function rosterTotal(roster, column) {
+  const values = roster.map(id => P[id][column]).filter(value => value != null && value !== '')
+  if (!values.length) return null
+  // Compare at the same precision shown on screen.
+  return values.reduce((sum, value) => sum + Math.round(Number(value) * 10), 0) / 10
+}
+
+function statRow(previous, built, label, column) {
+  const before = rosterTotal(previous, column)
+  const after = rosterTotal(built, column)
+  const available = before !== null && after !== null
+  const lowerWins = column === 15
+  const lead = available ? (after - before) * (lowerWins ? -1 : 1) : 0
+  const result = available ? 'Tie' : 'No data'
+  const cell = (value, wins) => `<td class="${wins ? 'winner' : ''}">
+    ${value?.toFixed(1) ?? '—'}
+    ${wins ? `<small>Leads by ${Math.abs(lead).toFixed(1)}</small>` : ''}
+  </td>`
+  return `<tr>
+    <th scope="row">${label}${lowerWins ? '<small>Lower wins</small>' : ''}
+      ${lead === 0 ? `<small>${result}</small>` : ''}
+    </th>
+    ${cell(before, lead < 0)}${cell(after, lead > 0)}
+  </tr>`
+}
+
+function comparison() {
+  const previous = original()
+  const sets = [previous, s.roster, ...s.saved]
+  const coverage = roster => roster.filter(id => Number(P[id][8]) > 0).length
+  const heading = (title, roster) => `<th scope="col">${title}<small>${coverage(roster)}/${roster.length} with stats</small></th>`
+  return `<section>
+    <div class="tools"><h2>Year-over-year comparison</h2><button class="push" onclick="snapshot()">Save current roster</button></div>
+    <p class="comparison-note">Each column adds up the players’ 2026–27 per-game averages. Larger rosters can have higher totals. Players without stats are excluded.</p>
+    <table class="matchup" aria-label="Previous season versus your roster">
+      <thead><tr><th scope="col">Per game</th>${heading('2026–27', previous)}${heading(s.sim ? '2027–28 plan' : 'Current', s.roster)}</tr></thead>
+      <tbody>${comparisonStats.map(([label, column]) => statRow(previous, s.roster, label, column)).join('')}</tbody>
+    </table>
+    ${rosterChanges()}
+    <div class="tools"><h3>Roster history</h3></div>
+    <div class="scroll"><table><thead><tr><th>ROSTER</th><th>PLAYERS</th><th>WITH STATS</th>
+      ${comparisonStats.map(([, column]) => `<th>${cols[column]}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${sets.map((roster, index) => `<tr onclick="lineup(${index})">
+        <td>${['Original','Current'][index] || 'Saved ' + (index - 1)}</td>
+        <td>${roster.length}</td><td>${coverage(roster)}</td>
+        ${comparisonStats.map(([, column]) => `<td>${rosterTotal(roster, column)?.toFixed(1) ?? '—'}</td>`).join('')}
+        <td>${index > 1 ? `<button onclick="event.stopPropagation();s.saved.splice(${index - 2},1);render()">Delete</button>` : 'View'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </section>`
+}
 function lineup(j){pop('Roster details',`<div class=list>${[original(),s.roster,...s.saved][j].map(i=>`<p class=player>${face(i)}${P[i][1]}<small class=push>${P[i][10]||'—'} PPG</small></p>`).join('')}</div>`)}
 go(0)
