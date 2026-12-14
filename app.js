@@ -23,11 +23,20 @@ function teamState(id){
   if(!current || !Array.isArray(current.roster))return db[id]={roster:original(),saved:[]}
   const valid=roster=>[...new Set(roster.map(String).filter(key=>Object.hasOwn(P,key)))]
   current.roster=valid(current.roster)
-  current.saved=Array.isArray(current.saved)?current.saved.filter(Array.isArray).map(valid):[]
+  const snapshots = Array.isArray(current.saved) ? current.saved : []
+  current.saved = snapshots.flatMap(snapshot => {
+    // Older saves contain just the player IDs.
+    const ids = Array.isArray(snapshot) ? snapshot : snapshot?.roster
+    if (!Array.isArray(ids)) return []
+    const roster = valid(ids)
+    const starters = Array.isArray(snapshot.starters)
+      ? valid(snapshot.starters).filter(id => roster.includes(id)).slice(0, 5) : []
+    return [{roster, starters}]
+  })
   current.starters=Array.isArray(current.starters)?valid(current.starters).filter(key=>current.roster.includes(key)).slice(0,5):[]
   return current
 }
-function go(n,t=team){page=n;team=t;s=teamState(t);q=filter=school='';sort=10;dir=-1;limit=60;detail=false;modal.close();render();scrollTo(0,0)}
+function go(n,t=team){historical=advanced=false;years=[];page=n;team=t;s=teamState(t);q=filter=school='';sort=10;dir=-1;limit=60;detail=false;modal.close();render();scrollTo(0,0)}
 function render(){
 save()
 $('header').innerHTML=`<div><button class=bare onclick="go(0)"><svg style="width:34px;height:34px" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ff792f"/><g transform="rotate(35 20 20)" fill="none" stroke="#101928" stroke-width="2.3"><path d="M20 0V40M0 20H40M6 5Q24 20 6 35M34 5Q16 20 34 35"/></g></svg><strong>PORTAL<em>GM</em></strong></button><nav>${pages.map((n,i)=>`<button class="${page==i?'active':''}" onclick="go(${i})">${icon(['users','layout-grid','arrow-left-right','columns-2'][i])}${n}</button>`).join('')}</nav><div class="row push">${icon('calendar-days')}<small>${s.sim?'2027–28':'2026–27'}</small></div><button class=bare aria-label="Help" onclick="help()">${icon('circle-help')}</button></div>`
@@ -77,7 +86,7 @@ function saveRotation(){
 }
 function departed(){pop('Departures','<div class=list>'+original().filter(i=>!s.roster.includes(i)).map(i=>`<p class=row>${P[i][1]}<button class=push onclick="toggle('${i}')">Restore</button></p>`).join('')+'</div>')}
 function reset(){pop('Reset season?',`<p>Restore the original roster and keep saved comparisons.</p><button class=primary onclick="s.sim=false;s.starters=[];s.roster=original();go(0)">Reset season</button>`)}
-function snapshot(){s.saved.push([...s.roster]);go(3)}
+function snapshot(){s.saved.push({roster:[...s.roster],starters:[...starters()]});go(3)}
 function rosterChanges(){
   const baseline=original()
   const arrivals=s.roster.filter(id=>!baseline.includes(id))
@@ -99,16 +108,100 @@ function rosterTotal(roster, column) {
   return values.reduce((sum, value) => sum + Math.round(Number(value) * 10), 0) / 10
 }
 
-function statRow(previous, built, label, column) {
-  const before = rosterTotal(previous, column)
-  const after = rosterTotal(built, column)
+let historical = false
+let advanced = false
+let years = []
+
+function ratio(numerator, denominator, scale = 1) {
+  return Number.isFinite(numerator) && denominator > 0 ? scale * numerator / denominator : null
+}
+
+function historicalRows(left, right) {
+  const metrics = advanced ? [
+    ['eFG%', data => ratio(data.fgm + 0.5 * data.threeMade, data.fga, 100)],
+    ['TS%', data => ratio(data.points, 2 * (data.fga + 0.44 * data.fta), 100)],
+    ['AST/TO', data => ratio(data.assists, data.turnovers)],
+    ['3PA/FGA', data => ratio(data.threeAttempts, data.fga)],
+    ['FTA/FGA', data => ratio(data.fta, data.fga)]
+  ] : comparisonStats.map(([label]) => [label, data => ratio(data[label.toLowerCase()], data.games)])
+  return metrics.map(([label, measure]) => {
+    const rate = advanced && !label.endsWith('%')
+    const neutral = label === '3PA/FGA' || label === 'FTA/FGA'
+    return statRow(measure(left), measure(right), label, rate ? 2 : 1, neutral)
+  }).join('')
+}
+
+function seasonLineup(year) {
+  const data = seasons[team][year]
+  const rows = data.players.map(([name, games, ...totals]) => `<tr>
+    <td>${name}</td><td>${games}</td>
+    ${totals.map(total => `<td>${(total / games).toFixed(1)}</td>`).join('')}
+  </tr>`).join('')
+  pop(year + ' roster', `<p>${T[team][0]} · Players who appeared in at least one game</p>
+    <table class="season-list"><thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th></tr></thead>
+    <tbody>${rows}</tbody></table>`)
+}
+
+function seasonPanel() {
+  const archive = seasons[team]
+  if (!archive) {
+    return `<p class="comparison-note">Past seasons are unavailable for ${T[team][0]}. Select a program with archived stats in All Teams.</p>
+      <details class="comparison-note"><summary>See ${Object.keys(seasons).length} supported teams</summary>
+      <p>${schools.filter(id => seasons[id]).map(id => T[id][0]).join(' · ')}</p></details>`
+  }
+  const options = Object.keys(archive).sort()
+  if (!years.length) years = options.slice(-2)
+  const headings = years.map((year, index) => {
+    const data = archive[year]
+    return `<th scope="col"><select aria-label="${index ? 'Right' : 'Left'} season" onchange="years[${index}]=this.value;render()">
+      ${options.map(option => `<option ${option === year ? 'selected' : ''}>${option}</option>`).join('')}
+      </select><small>${data.games} games</small>
+      <button onclick="seasonLineup('${year}')">Roster (${data.players.length})</button>
+      <a href="${data.source}" target="_blank" rel="noopener" aria-label="${year} official stats">Source ↗</a></th>`
+  }).join('')
+  return `<p class="comparison-note">Official team totals from ${T[team][0]} Athletics · 2023–24 through 2025–26, including postseason. Rosters include players who logged a game.</p>
+    <table class="matchup archive" aria-label="Past seasons">
+      <thead><tr><th scope="col">${advanced ? 'Efficiency' : 'Per game'}</th>${headings}</tr></thead>
+      <tbody>${historicalRows(...years.map(year => archive[year]))}</tbody>
+    </table>
+    ${advanced ? `<p class="comparison-note">Effective FG% gives threes extra weight. True shooting uses points ÷ 2(FGA + 0.44 × FTA). AST/TO measures assists per turnover. Three-point and free-throw attempts per field goal attempt describe shot selection. A dash means the rate is unavailable.</p>` : ''}`
+}
+
+function comparisonControls() {
+  return `<div class="compare-controls">
+    <div role="group" aria-label="Comparison">
+      <button aria-pressed="${!historical}" onclick="historical=false;render()">My roster</button>
+      <button aria-pressed="${historical}" onclick="historical=true;render()">Past seasons</button>
+    </div>
+    ${!historical || seasons[team] ? `<div role="group" aria-label="Statistics">
+      <button aria-pressed="${!advanced}" onclick="advanced=false;render()">Basic</button>
+      <button aria-pressed="${advanced}" onclick="advanced=true;render()">Advanced</button>
+    </div>` : ''}
+  </div>`
+}
+
+function planRows(previous, built) {
+  function measure(roster, column) {
+    if (!advanced) return rosterTotal(roster, column)
+    const eligible = roster.filter(id => Number(P[id][9]) > 0 && P[id][column] != null)
+    return ratio(rosterTotal(eligible, column), rosterTotal(eligible, 9), 40)
+  }
+  return comparisonStats.map(([label, column]) =>
+    statRow(measure(previous, column), measure(built, column), label)
+  ).join('')
+}
+
+function statRow(left, right, label, precision = 1, neutral = false) {
+  const rounded = value => value == null ? null : Number(value.toFixed(precision))
+  const before = rounded(left)
+  const after = rounded(right)
   const available = before !== null && after !== null
-  const lowerWins = column === 15
-  const lead = available ? (after - before) * (lowerWins ? -1 : 1) : 0
-  const result = available ? 'Tie' : 'No data'
+  const lowerWins = label === 'Turnovers'
+  const lead = available && !neutral ? (after - before) * (lowerWins ? -1 : 1) : 0
+  const result = available ? (neutral ? 'Shot mix' : 'Tie') : 'No data'
   const cell = (value, wins) => `<td class="${wins ? 'winner' : ''}">
-    ${value?.toFixed(1) ?? '—'}
-    ${wins ? `<small>Leads by ${Math.abs(lead).toFixed(1)}</small>` : ''}
+    ${value?.toFixed(precision) ?? '—'}
+    ${wins ? `<small>Leads by ${Math.abs(lead).toFixed(precision)}</small>` : ''}
   </td>`
   return `<tr>
     <th scope="row">${label}${lowerWins ? '<small>Lower wins</small>' : ''}
@@ -119,16 +212,18 @@ function statRow(previous, built, label, column) {
 }
 
 function comparison() {
+  if (historical) return `<section><div class="tools"><h2>Compare seasons</h2></div>${comparisonControls()}${seasonPanel()}</section>`
   const previous = original()
-  const sets = [previous, s.roster, ...s.saved]
+  const sets = [previous, s.roster, ...s.saved.map(snapshot => snapshot.roster)]
   const coverage = roster => roster.filter(id => Number(P[id][8]) > 0).length
   const heading = (title, roster) => `<th scope="col">${title}<small>${coverage(roster)}/${roster.length} with stats</small></th>`
   return `<section>
     <div class="tools"><h2>Year-over-year comparison</h2><button class="push" onclick="snapshot()">Save current roster</button></div>
-    <p class="comparison-note">Each column adds up the players’ 2026–27 per-game averages. Larger rosters can have higher totals. Players without stats are excluded.</p>
+    ${comparisonControls()}
+    <p class="comparison-note">${advanced ? 'Per 40 minutes of player time. Each rate uses the sum of player averages divided by summed minutes per game, times 40.' : 'Sums of individual per-game averages. Larger rosters can have higher totals.'} Based on 2026–27 player stats. Players without stats are excluded. These are roster summaries, not team results or projections.</p>
     <table class="matchup" aria-label="Previous season versus your roster">
-      <thead><tr><th scope="col">Per game</th>${heading('2026–27', previous)}${heading(s.sim ? '2027–28 plan' : 'Current', s.roster)}</tr></thead>
-      <tbody>${comparisonStats.map(([label, column]) => statRow(previous, s.roster, label, column)).join('')}</tbody>
+      <thead><tr><th scope="col">${advanced ? 'Per 40 min' : 'Per game'}</th>${heading('2026–27', previous)}${heading(s.sim ? '2027–28 plan' : 'Current', s.roster)}</tr></thead>
+      <tbody>${planRows(previous, s.roster)}</tbody>
     </table>
     ${rosterChanges()}
     <div class="tools"><h3>Roster history</h3></div>
@@ -143,5 +238,11 @@ function comparison() {
     </table></div>
   </section>`
 }
-function lineup(j){pop('Roster details',`<div class=list>${[original(),s.roster,...s.saved][j].map(i=>`<p class=player>${face(i)}${P[i][1]}<small class=push>${P[i][10]||'—'} PPG</small></p>`).join('')}</div>`)}
+function lineup(index) {
+  const snapshot = index === 0 ? {roster:original(), starters:[]} : index === 1 ? s : s.saved[index - 2]
+  const players = snapshot.roster.map(id => `<p class="player">${face(id)}${P[id][1]}
+    ${snapshot.starters.includes(id) ? '<span class="pos G">Starter</span>' : ''}
+    <small class="push">${P[id][10] ?? '—'} PPG</small></p>`).join('')
+  pop('Roster details', `<div class="list">${players}</div>`)
+}
 go(0)
