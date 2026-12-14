@@ -131,15 +131,27 @@ function historicalRows(left, right) {
   }).join('')
 }
 
-function seasonLineup(year) {
+function seasonLineup(year, full = true) {
   const data = seasons[team][year]
+  const extras = data.withoutAppearances
+  const controls = extras ? `<div class="compare-controls">
+    <div role="group" aria-label="Roster membership">
+      <button aria-pressed="${full}" onclick="seasonLineup('${year}',true)">Full roster (${data.players.length + extras.length})</button>
+      <button aria-pressed="${!full}" onclick="seasonLineup('${year}',false)">Played (${data.players.length})</button>
+    </div>
+    <a href="${data.rosterSource}" target="_blank" rel="noopener">Official roster ↗</a>
+  </div>` : ''
   const rows = data.players.map(([name, games, ...totals]) => `<tr>
     <td>${name}</td><td>${games}</td>
     ${totals.map(total => `<td>${(total / games).toFixed(1)}</td>`).join('')}
   </tr>`).join('')
-  pop(year + ' roster', `<p>${T[team][0]} · Players who appeared in at least one game</p>
+  const inactive = extras && full ? extras.map(name =>
+    `<tr><td>${name}</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>`
+  ).join('') : ''
+  pop(year + ' roster', `<p>${T[team][0]} · ${inactive ? 'A dash means no recorded appearance.' : 'Players with at least one appearance.'}</p>
+    ${controls}
     <table class="season-list"><thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th></tr></thead>
-    <tbody>${rows}</tbody></table>`)
+    <tbody>${rows}${inactive}</tbody></table>`)
 }
 
 function seasonPanel() {
@@ -156,10 +168,10 @@ function seasonPanel() {
     return `<th scope="col"><select aria-label="${index ? 'Right' : 'Left'} season" onchange="years[${index}]=this.value;render()">
       ${options.map(option => `<option ${option === year ? 'selected' : ''}>${option}</option>`).join('')}
       </select><small>${data.games} games</small>
-      <button onclick="seasonLineup('${year}')">Roster (${data.players.length})</button>
+      <button onclick="seasonLineup('${year}')">Roster (${data.players.length + (data.withoutAppearances?.length ?? 0)})</button>
       <a href="${data.source}" target="_blank" rel="noopener" aria-label="${year} official stats">Source ↗</a></th>`
   }).join('')
-  return `<p class="comparison-note">Official team totals from ${T[team][0]} Athletics · 2023–24 through 2025–26, including postseason. Rosters include players who logged a game.</p>
+  return `<p class="comparison-note">Official team totals from ${T[team][0]} Athletics · 2023–24 through 2025–26, including postseason. ${archive[years[0]].rosterSource ? 'Open a roster to switch between all listed players and those who played.' : 'Rosters include players who logged a game.'}</p>
     <table class="matchup archive" aria-label="Past seasons">
       <thead><tr><th scope="col">${advanced ? 'Efficiency' : 'Per game'}</th>${headings}</tr></thead>
       <tbody>${historicalRows(...years.map(year => archive[year]))}</tbody>
