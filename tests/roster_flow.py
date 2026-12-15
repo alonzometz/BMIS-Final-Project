@@ -150,6 +150,10 @@ def check_league(browser, url, width):
         page.locator(".team").first.click()
 
     choose("Gonzaga")
+    totals = page.locator(".team-summary .totals b")
+    expect(totals).to_have_count(6)
+    assert totals.all_text_contents() == page.evaluate("""[10,11,12,13,14,15].map(k =>
+        s.roster.reduce((sum,id) => sum + Number(P[id][k] || 0),0).toFixed(1))""")
     expect(page.locator("#plan")).to_contain_text("#30 of 365")
     click("Depth Chart")
     first = page.evaluate("s.depth.slots[0]")
@@ -192,6 +196,7 @@ def check_league(browser, url, width):
     expect(candidate.locator(".fit")).to_contain_text("Guards")
     assert candidate.evaluate("row => row.lastElementChild.getBoundingClientRect().right <= innerWidth")
     player_id = candidate.evaluate("row => row.getAttribute('onclick').split(\"'\")[1]")
+    expected_ppg = page.evaluate("id => (rosterTotal(s.roster,10) + Number(P[id][10])).toFixed(1)", player_id)
     before = page.evaluate("id => [league[team],league[P[id][0]]]", player_id)
     candidate.get_by_role("button", name="+ Add").click()
     expect(page.get_by_role("button", name="On roster").first).to_be_disabled()
@@ -200,6 +205,12 @@ def check_league(browser, url, width):
     after = page.evaluate("id => [league[team],league[P[id][0]]]", player_id)
     assert before[0]["rank"] != after[0]["rank"] and before[1]["score"] != after[1]["score"], (before, after)
     page.reload()
+    expect(totals.first).to_have_text(expected_ppg)
+    click("All Teams")
+    expect(page.locator(".team .totals")).to_have_count(365)
+    page.get_by_role("textbox").fill("Gonzaga")
+    expect(page.locator(".team .totals b").first).to_have_text(expected_ppg)
+    page.locator(".team").first.click()
     assert page.evaluate("id => [league[team],league[P[id][0]]]", player_id) == after
     click("Compare")
     expect(page.locator(".track")).to_have_count(12)
