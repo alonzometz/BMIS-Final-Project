@@ -133,6 +133,80 @@ def check(browser, url, width):
     page.close()
 
 
+
+def check_league(browser, url, width):
+    page = browser.new_page(viewport={"width": width, "height": 850})
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url)
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def choose(name):
+        click("All Teams")
+        page.get_by_role("textbox").fill(name)
+        page.locator(".team").first.click()
+
+    choose("Gonzaga")
+    expect(page.locator(".model")).to_contain_text("#65 of 365")
+    click("Sim to Next Year")
+    click("Advance season")
+    assert page.evaluate("""schools.every(id => db[id].sim &&
+      JSON.stringify(db[id].roster) === JSON.stringify(originals[id].filter(key => P[key][4] !== 'SR')))""")
+    expect(page.locator(".model")).to_contain_text("#115 of 364")
+    assert page.evaluate("""standings({...originals, [team]:s.roster})[team].rank !== league[team].rank""")
+    choose("Duke Blue")
+    page.reload()
+    expect(page.locator(".model")).to_contain_text("2027–28")
+    assert page.evaluate("s.roster.every(id => P[id][4] !== 'SR')")
+    click("Reset season")
+    page.get_by_role("dialog").get_by_role("button", name="Reset season").click()
+    assert page.evaluate("schools.every(id => !db[id].sim && db[id].roster.length === originals[id].length)")
+    choose("Gonzaga")
+    click("Sim to Next Year")
+    page.get_by_role("checkbox", name="Braden Huff", exact=False).uncheck()
+    page.get_by_role("checkbox", name="Davis Fogle", exact=False).check()
+    click("Advance season")
+    assert page.evaluate("""s.roster.some(id => P[id][1] === 'Braden Huff') &&
+                           !s.roster.some(id => P[id][1] === 'Davis Fogle')""")
+    # Create an explicit depth need using real roster actions.
+    for name in page.evaluate("s.roster.filter(id => P[id][3]?.includes('G')).map(id => P[id][1])"):
+        page.get_by_role("textbox").fill(name)
+        click("Drop")
+    click("Add Players")
+    click("Fits only")
+    expect(page.locator(".needs")).to_contain_text("Guard depth")
+    page.get_by_label("Filter", exact=True).select_option("G")
+    candidate = page.locator("tbody tr").first
+    expect(candidate.locator(".fit")).to_contain_text("Guard depth")
+    assert candidate.evaluate("row => row.lastElementChild.getBoundingClientRect().right <= innerWidth")
+    player_id = candidate.evaluate("row => row.getAttribute('onclick').split(\"'\")[1]")
+    before = page.evaluate("id => [league[team],league[P[id][0]]]", player_id)
+    candidate.get_by_role("button", name="+ Add").click()
+    expect(page.get_by_role("button", name="On roster").first).to_be_disabled()
+    assert page.evaluate("""id => owners.get(id) === team && !db[P[id][0]].roster.includes(id)
+        && schools.filter(k => db[k].roster.includes(id)).length === 1""", player_id)
+    after = page.evaluate("id => [league[team],league[P[id][0]]]", player_id)
+    assert before[0]["rank"] != after[0]["rank"] and before[1]["score"] != after[1]["score"], (before, after)
+    page.reload()
+    assert page.evaluate("id => [league[team],league[P[id][0]]]", player_id) == after
+    click("Compare")
+    expect(page.locator(".track")).to_have_count(12)
+    assert page.evaluate("""teamRating([]) === null && sample([]) === null &&
+        estimate({production: 1, minutes: 1}) < estimate({production: 100, minutes: 100}) &&
+        standings({a:s.roster,b:s.roster}).b.rank === 1""")
+    # Import a pre-league simulation and a roster-only saved comparison.
+    page.evaluate("""localStorage.portalGM = JSON.stringify({team:'2250',2250:{
+      sim:true, roster:originals[2250].concat(originals[150][0]), saved:[originals[2250]]}})""")
+    page.reload()
+    assert page.evaluate("""s.saved[0].roster.length === originals[2250].length &&
+      owners.get(originals[150][0]) === team && !db[150].roster.includes(originals[150][0])""")
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root)) as server:
@@ -140,5 +214,6 @@ if __name__ == "__main__":
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
             for width in (375, 1280):
+                check_league(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 print(f"Passed roster flow at {width}px")
