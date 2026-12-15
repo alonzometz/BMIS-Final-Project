@@ -68,136 +68,136 @@ function go(n, t = team) {
   render();
   scrollTo(0, 0);
 }
-const mascots={
-  "2005": "img/alt2005.gif",
-  "2006": "img/alt2006.gif",
-  "333": "img/alt333.gif",
-  "2026": "img/alt2026.gif",
-  "9": "img/alt9.gif",
-  "12": "img/alt12.gif",
-  "349": "img/alt349.gif",
-  "2": "img/alt2.gif",
-  "239": "img/alt239.gif",
-  "2065": "img/alt2065.gif",
-  "2066": "img/alt2066.gif",
-  "225": "img/alt225.gif",
-  "13": "img/alt13.gif",
-  "2239": "img/alt2239.gif",
-  "25": "img/alt25.gif",
-  "232": "img/alt232.gif",
-  "2429": "img/alt2429.gif",
-  "236": "img/alt236.gif",
-  "2132": "img/alt2132.gif",
-  "228": "img/alt228.gif",
-  "172": "img/alt172.gif",
-  "2172": "img/alt2172.gif",
-  "150": "img/alt150.gif",
-  "2184": "img/alt2184.gif",
-  "2198": "img/alt2198.gif",
-  "2199": "img/alt2199.gif",
-  "339": "img/alt339.gif",
-  "2217": "img/alt2217.gif",
-  "161": "img/alt161.gif",
-  "2230": "img/alt2230.gif",
-  "231": "img/alt231.gif",
-  "2244": "img/alt2244.gif",
-  "45": "img/alt45.gif",
-  "46": "img/alt46.gif",
-  "61": "img/alt61.gif",
-  "2755": "img/alt2755.gif",
-  "2261": "img/alt2261.png",
-  "2272": "img/alt2272.gif",
-  "107": "img/alt107.gif",
-  "248": "img/alt248.gif",
-  "70": "img/alt70.gif",
-  "314": "img/alt314.gif",
-  "66": "img/alt66.png",
-  "2296": "img/alt2296.gif",
-  "55": "img/alt55.gif",
-  "256": "img/alt256.gif",
-  "338": "img/alt338.gif",
-  "96": "img/alt96.gif",
-  "99": "img/alt99.gif",
-  "2325": "img/alt2325.gif",
-  "2320": "img/alt2320.gif",
-  "288": "img/alt288.gif",
-  "2348": "img/alt2348.gif",
-  "2352": "img/alt2352.gif",
-  "2351": "img/alt2351.gif",
-  "269": "img/alt269.gif",
-  "276": "img/alt276.gif",
-  "120": "img/alt120.gif",
-  "113": "img/alt113.gif",
-  "2771": "img/alt2771.gif",
-  "193": "img/alt193.gif",
-  "2390": "img/alt2390.gif",
-  "130": "img/alt130.gif",
-  "135": "img/alt135.gif",
-  "344": "img/alt344.gif",
-  "149": "img/alt149.gif",
-  "2426": "img/alt2426.gif",
-  "158": "img/alt158.gif",
-  "2448": "img/alt2448.gif",
-  "153": "img/alt153.gif",
-  "2464": "img/alt2464.gif",
-  "77": "img/alt77.gif",
-  "87": "img/alt87.gif",
-  "195": "img/alt195.gif",
-  "194": "img/alt194.gif",
-  "197": "img/alt197.gif",
-  "2483": "img/alt2483.gif",
-  "2492": "img/alt2492.gif",
-  "221": "img/alt221.gif",
-  "2502": "img/alt2502.gif",
-  "2504": "img/alt2504.gif",
-  "2506": "img/alt2506.gif",
-  "163": "img/alt163.gif",
-  "2509": "img/alt2509.gif",
-  "2515": "img/alt2515.gif",
-  "227": "img/alt227.gif",
-  "242": "img/alt242.gif",
-  "2520": "img/alt2520.gif",
-  "2523": "img/alt2523.gif",
-  "164": "img/alt164.gif",
-  "16": "img/alt16.gif",
-  "2529": "img/alt2529.gif",
-  "2608": "img/alt2608.gif",
-  "2534": "img/alt2534.gif",
-  "21": "img/alt21.gif",
-  "2539": "img/alt2539.gif",
-  "2547": "img/alt2547.gif",
-  "2569": "img/alt2569.gif",
-  "58": "img/alt58.gif",
-  "2582": "img/alt2582.gif",
-  "2900": "img/alt2900.gif",
-  "284": "img/alt284.gif",
-  "183": "img/alt183.gif",
-  "2628": "img/alt2628.gif",
-  "2627": "img/alt2627.gif",
-  "218": "img/alt218.gif",
-  "2633": "img/alt2633.gif",
-  "2640": "img/alt2640.gif",
-  "2641": "img/alt2641.png",
-  "2643": "img/alt2643.gif",
-  "2649": "img/alt2649.gif",
-  "2653": "img/alt2653.gif",
-  "27": "img/alt27.gif",
-  "28": "img/alt28.gif",
-  "2116": "img/alt2116.gif",
-  "26": "img/alt26.gif",
-  "2638": "img/alt2638.png",
-  "328": "img/alt328.gif",
-  "3101": "img/alt3101.gif",
-  "2670": "img/alt2670.gif",
-  "238": "img/alt238.png",
-  "222": "img/alt222.gif",
-  "258": "img/alt258.gif",
-  "259": "img/alt259.gif",
-  "154": "img/alt154.gif",
-  "264": "img/alt264.gif",
-  "275": "img/alt275.gif",
-  "43": "img/alt43.gif",
-  "2754": "img/alt2754.gif"
+const mascots = {
+  2005: "img/alt2005.gif",
+  2006: "img/alt2006.gif",
+  333: "img/alt333.gif",
+  2026: "img/alt2026.gif",
+  9: "img/alt9.gif",
+  12: "img/alt12.gif",
+  349: "img/alt349.gif",
+  2: "img/alt2.gif",
+  239: "img/alt239.gif",
+  2065: "img/alt2065.gif",
+  2066: "img/alt2066.gif",
+  225: "img/alt225.gif",
+  13: "img/alt13.gif",
+  2239: "img/alt2239.gif",
+  25: "img/alt25.gif",
+  232: "img/alt232.gif",
+  2429: "img/alt2429.gif",
+  236: "img/alt236.gif",
+  2132: "img/alt2132.gif",
+  228: "img/alt228.gif",
+  172: "img/alt172.gif",
+  2172: "img/alt2172.gif",
+  150: "img/alt150.gif",
+  2184: "img/alt2184.gif",
+  2198: "img/alt2198.gif",
+  2199: "img/alt2199.gif",
+  339: "img/alt339.gif",
+  2217: "img/alt2217.gif",
+  161: "img/alt161.gif",
+  2230: "img/alt2230.gif",
+  231: "img/alt231.gif",
+  2244: "img/alt2244.gif",
+  45: "img/alt45.gif",
+  46: "img/alt46.gif",
+  61: "img/alt61.gif",
+  2755: "img/alt2755.gif",
+  2261: "img/alt2261.png",
+  2272: "img/alt2272.gif",
+  107: "img/alt107.gif",
+  248: "img/alt248.gif",
+  70: "img/alt70.gif",
+  314: "img/alt314.gif",
+  66: "img/alt66.png",
+  2296: "img/alt2296.gif",
+  55: "img/alt55.gif",
+  256: "img/alt256.gif",
+  338: "img/alt338.gif",
+  96: "img/alt96.gif",
+  99: "img/alt99.gif",
+  2325: "img/alt2325.gif",
+  2320: "img/alt2320.gif",
+  288: "img/alt288.gif",
+  2348: "img/alt2348.gif",
+  2352: "img/alt2352.gif",
+  2351: "img/alt2351.gif",
+  269: "img/alt269.gif",
+  276: "img/alt276.gif",
+  120: "img/alt120.gif",
+  113: "img/alt113.gif",
+  2771: "img/alt2771.gif",
+  193: "img/alt193.gif",
+  2390: "img/alt2390.gif",
+  130: "img/alt130.gif",
+  135: "img/alt135.gif",
+  344: "img/alt344.gif",
+  149: "img/alt149.gif",
+  2426: "img/alt2426.gif",
+  158: "img/alt158.gif",
+  2448: "img/alt2448.gif",
+  153: "img/alt153.gif",
+  2464: "img/alt2464.gif",
+  77: "img/alt77.gif",
+  87: "img/alt87.gif",
+  195: "img/alt195.gif",
+  194: "img/alt194.gif",
+  197: "img/alt197.gif",
+  2483: "img/alt2483.gif",
+  2492: "img/alt2492.gif",
+  221: "img/alt221.gif",
+  2502: "img/alt2502.gif",
+  2504: "img/alt2504.gif",
+  2506: "img/alt2506.gif",
+  163: "img/alt163.gif",
+  2509: "img/alt2509.gif",
+  2515: "img/alt2515.gif",
+  227: "img/alt227.gif",
+  242: "img/alt242.gif",
+  2520: "img/alt2520.gif",
+  2523: "img/alt2523.gif",
+  164: "img/alt164.gif",
+  16: "img/alt16.gif",
+  2529: "img/alt2529.gif",
+  2608: "img/alt2608.gif",
+  2534: "img/alt2534.gif",
+  21: "img/alt21.gif",
+  2539: "img/alt2539.gif",
+  2547: "img/alt2547.gif",
+  2569: "img/alt2569.gif",
+  58: "img/alt58.gif",
+  2582: "img/alt2582.gif",
+  2900: "img/alt2900.gif",
+  284: "img/alt284.gif",
+  183: "img/alt183.gif",
+  2628: "img/alt2628.gif",
+  2627: "img/alt2627.gif",
+  218: "img/alt218.gif",
+  2633: "img/alt2633.gif",
+  2640: "img/alt2640.gif",
+  2641: "img/alt2641.png",
+  2643: "img/alt2643.gif",
+  2649: "img/alt2649.gif",
+  2653: "img/alt2653.gif",
+  27: "img/alt27.gif",
+  28: "img/alt28.gif",
+  2116: "img/alt2116.gif",
+  26: "img/alt26.gif",
+  2638: "img/alt2638.png",
+  328: "img/alt328.gif",
+  3101: "img/alt3101.gif",
+  2670: "img/alt2670.gif",
+  238: "img/alt238.png",
+  222: "img/alt222.gif",
+  258: "img/alt258.gif",
+  259: "img/alt259.gif",
+  154: "img/alt154.gif",
+  264: "img/alt264.gif",
+  275: "img/alt275.gif",
+  43: "img/alt43.gif",
+  2754: "img/alt2754.gif",
 };
 function render() {
   save();
@@ -242,10 +242,11 @@ function render() {
   main.innerHTML =
     (page == 1
       ? ""
-      : `<div class=hero style="--team:#${team == "150" ? "1348ab" : t[2]}"><img class="mascot ${mascots[team]?"alternate":""}" alt="" src="${mascots[team]||("img/"+team+".png")}">${logo(team)}<div><div class=eyebrow>${sim ? "Simulated roster" : "My team"}</div><div class=row><h1>${t[0]}</h1><button class=bare aria-label="Switch team" onclick="go(1)">${icon("chevron-down")}</button></div><div style="margin-top:8px"><small>${t[1]} &nbsp; • &nbsp; NCAA Division I &nbsp; • &nbsp; ${sim ? "2027–28" : "2026–27"}</small></div></div><button class="primary push" onclick="${!sim ? "simulate()" : page == 2 ? "go(0)" : "go(2)"}">${icon(!sim ? "fast-forward" : page == 2 ? "users" : "user-plus")} ${!sim ? "Sim to Next Year" : page == 2 ? "View Roster" : "Add Players"}</button></div>`) +
+      : `<div class=hero style="--team:#${team == "150" ? "1348ab" : t[2]}"><img class="mascot ${mascots[team] ? "alternate" : ""}" alt="" src="${mascots[team] || "img/" + team + ".png"}">${logo(team)}<div><div class=eyebrow>${sim ? "Simulated roster" : "My team"}</div><div class=row><h1>${t[0]}</h1><button class=bare aria-label="Switch team" onclick="go(1)">${icon("chevron-down")}</button></div><div style="margin-top:8px"><small>${t[1]} &nbsp; • &nbsp; NCAA Division I &nbsp; • &nbsp; ${sim ? "2027–28" : "2026–27"}</small></div></div><button class="primary push" onclick="${!sim ? "simulate()" : page == 2 ? "go(0)" : "go(2)"}">${icon(!sim ? "fast-forward" : page == 2 ? "users" : "user-plus")} ${!sim ? "Sim to Next Year" : page == 2 ? "View Roster" : "Add Players"}</button></div>`) +
     (page == 0
       ? `<div class=grid>${cards.map(([a, b, c, d, e]) => `<div class=card><span class=tile style="--bg:${d};--fg:${e}">${icon(c)}</span><div><small>${a}</small><div class=number>${b}</div></div></div>`).join("")}</div>${sim ? `<div class="row wrap sections"><button onclick="reset()">Reset season</button><button onclick="departed()">Departures</button><button class=push onclick="snapshot()">${icon("save")} Save roster</button></div>` : ""}`
       : "") +
+    (page == 0 || page == 2 ? `<div id=plan>${plan()}</div>` : "") +
     (page == 4
       ? chart()
       : page == 3
@@ -264,6 +265,7 @@ function render() {
 }
 function value(i, k) {
   let a = P[i];
+  if (k == 20) return cost(i);
   if (k == 19) return scores[i]?.ovr;
   if (k == 0) return T[a[0]][3];
   if (k == 4 && s.sim) return { FR: "SO", SO: "JR", JR: "SR", SR: "SR" }[a[k]];
@@ -293,6 +295,7 @@ function rows() {
   let c = [
     1,
     19,
+    20,
     ...(page == 2 ? [0] : []),
     3,
     4,
@@ -312,7 +315,7 @@ function rows() {
     ? '<p style="padding:20px">No matches found.</p>'
     : teams
       ? `<div class=grid>${arr.map((i) => `<button class=team onclick="go(0,'${i}')">${logo(i)}<div>${T[i][0]}<small>${T[i][1]}</small></div></button>`).join("")}</div>`
-      : `<div class=scroll><table><thead><tr>${c.map((k) => `<th class="${k == sort ? "sorted" : ""}" onclick="dir=sort==${k}?-dir:${k}<8?1:-1;sort=${k};rows()">${k == 19 ? "OVR" : cols[k].toUpperCase()} ${k == sort ? (dir < 0 ? "↓" : "↑") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${[
+      : `<div class=scroll><table><thead><tr>${c.map((k) => `<th class="${k == sort ? "sorted" : ""}" onclick="dir=sort==${k}?-dir:${k}<8?1:-1;sort=${k};rows()">${k == 20 ? "NIL $" : k == 19 ? "OVR" : cols[k].toUpperCase()} ${k == sort ? (dir < 0 ? "↓" : "↑") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${[
           ...arr,
         ]
           .sort((a, b) => {
@@ -330,7 +333,7 @@ function rows() {
           .slice(0, limit)
           .map(
             (i) =>
-              `<tr onclick="profile('${i}')">${c.map((k) => `<td class="${sort == k ? "sorted" : ""}">${k == 1 ? `<div class=player>${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></div>` : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
+              `<tr onclick="profile('${i}')">${c.map((k) => `<td class="${sort == k ? "sorted" : ""}">${k == 1 ? `<div class=player>${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></div>` : k == 20 ? dollars(cost(i)) : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
           )
           .join(
             "",
@@ -351,7 +354,7 @@ function help() {
 function profile(i) {
   pop(
     P[i][1],
-    `<p>${T[P[i][0]][0]} • 2026–27</p>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? "Drop player" : "Add to roster"}</button>` : ""}`,
+    `<p>${T[P[i][0]][0]} • 2026–27</p><div class="row wrap offer">Simulated NIL · ${dollars(cost(i))}<button class=push onclick="editFunds('${i}')">Edit offer</button></div>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? "Drop player" : "Add to roster"}</button>` : ""}`,
   );
 }
 function simulate() {
@@ -379,12 +382,19 @@ function advance() {
 function toggle(i) {
   let a = s.roster;
   if (a.includes(i)) a.splice(a.indexOf(i), 1);
-  else a.push(i);
+  else {
+    const short = cost(i) - finances().left;
+    if (P[i][0] != team && short > 0)
+      return pop(
+        "Over budget",
+        `<p>Signing ${P[i][1]} would put you ${dollars(short)} over budget. Reduce the offer, raise your budget or drop a player.</p><div class=row><button onclick="editFunds('${i}')">Edit offer</button><button onclick="editFunds()">Edit budget</button></div>`,
+      );
+    a.push(i);
+  }
   if (s.depth) syncDepth();
   modal.close();
   if (page == 2) {
-    save();
-    rows();
+    refreshPlan();
   } else render();
 }
 function departed() {
@@ -413,7 +423,7 @@ function snapshot() {
 }
 function comparison() {
   let sets = [original(), s.roster, ...s.saved];
-  return `<section><div class=tools><h2>Compare rosters</h2><button class=push onclick="snapshot()">Save current roster</button></div><p style="margin:0 22px 20px">Sums of individual 2026–27 per-game averages. These totals do not predict team performance. Players without stats are excluded from totals.</p><div class=scroll><table><thead><tr><th>ROSTER</th><th>PLAYERS</th><th>WITH STATS</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th></th></tr></thead><tbody>${sets.map((r, j) => `<tr onclick="lineup(${j})"><td>${["Original", "Current"][j] || "Saved " + (j - 1)}</td><td>${r.length}</td><td>${r.filter((i) => P[i][8]).length}</td>${[10, 11, 12, 13, 14].map((k) => `<td>${r.reduce((a, i) => a + (+P[i][k] || 0), 0).toFixed(1)}</td>`).join("")}<td>${j > 1 ? `<button onclick="event.stopPropagation();s.saved.splice(${j - 2},1);render()">Delete</button>` : "View"}</td></tr>`).join("")}</tbody></table></div></section>`;
+  return `<section><div class=tools><h2>Compare rosters</h2><button class=push onclick="snapshot()">Save current roster</button></div><p style="margin:0 22px 20px">NIL totals use current offers for every lineup. Sums of individual 2026–27 per-game averages. These totals do not predict team performance. Players without stats are excluded from totals.</p><div class=scroll><table><thead><tr><th>ROSTER</th><th>PLAYERS</th><th>SIM. NIL</th><th>WITH STATS</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th></th></tr></thead><tbody>${sets.map((r, j) => `<tr onclick="lineup(${j})"><td>${["Original", "Current"][j] || "Saved " + (j - 1)}</td><td>${r.length}</td><td>${dollars(payroll(r))}</td><td>${r.filter((i) => P[i][8]).length}</td>${[10, 11, 12, 13, 14].map((k) => `<td>${r.reduce((a, i) => a + (+P[i][k] || 0), 0).toFixed(1)}</td>`).join("")}<td>${j > 1 ? `<button onclick="event.stopPropagation();s.saved.splice(${j - 2},1);render()">Delete</button>` : "View"}</td></tr>`).join("")}</tbody></table></div></section>`;
 }
 function lineup(j) {
   pop(
@@ -465,7 +475,7 @@ const height = (i) => {
 function advanced() {
   return `<details class=advanced open><summary>Advanced filters <span id=active></span></summary>
  <div class=filters oninput="applyFilter(event.target)">
- <label>Conference<select name=conf><option value="">Any</option>${[
+ <label>Max NIL ($)<input type=number name=maxCost min=0 placeholder="Any"></label><label>Conference<select name=conf><option value="">Any</option>${[
    ...new Set(schools.map((i) => T[i][1])),
  ]
    .sort()
@@ -486,6 +496,7 @@ function applyFilter(el) {
 }
 function matches(i) {
   return Object.entries(criteria).every(([key, v]) => {
+    if (key == "maxCost") return cost(i) <= +v;
     if (key == "conf") return T[P[i][0]][1] == v;
     if (key == "years") return { FR: 3, SO: 2, JR: 1 }[P[i][4]] == v;
     return Number(key == "height" ? height(i) : value(i, +key)) >= Number(v);
@@ -581,5 +592,142 @@ function chart() {
        "</div>"
      : ""
  }</section>`;
+}
+const dollars = (n) =>
+  n.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+const estimate = (i) => 10000 + 1000 * ((scores[i]?.ovr ?? 60) - 60) ** 2;
+const cost = (i) => s.offers?.[i] ?? estimate(i);
+const payroll = (r) => r.reduce((a, i) => a + cost(i), 0);
+function finances() {
+  const cap =
+    s.cap ??
+    Math.ceil(original().reduce((a, i) => a + estimate(i), 0) / 8000) * 10000;
+  const home = payroll(s.roster.filter((i) => P[i][0] == team));
+  const spent = payroll(s.roster);
+  return { cap, home, spent, incoming: spent - home, left: cap - spent };
+}
+function editFunds(i) {
+  const f = finances(),
+    player = !!i,
+    current = player ? cost(i) : f.cap;
+  pop(
+    player ? P[i][1] : "NIL budget",
+    `<p>${player ? "Set a simulated offer for this player. Only rostered players count toward spending." : "Set the season budget for " + T[team][0] + ". Your settings stay with this program."}</p>
+ <form onsubmit="event.preventDefault();setFunds('${i || ""}',this.amount.valueAsNumber)">
+ <label>${player ? "Offer" : "Budget"} ($)<input type=number min=0 max=999999999 step=1 required name=amount value="${current}"></label>
+ <p>Simulated amounts only. Player estimates start at $10,000 plus $1,000 × (OVR − 60)². Unrated players start at $10,000. Default budgets use 125% of original estimates rounded up to $10,000.</p>
+ <div class="row wrap"><button type=button onclick="setFunds('${i || ""}',null)">Use default</button><button class="primary push">Save ${player ? "offer" : "budget"}</button></div></form>`,
+  );
+}
+function setFunds(i, n) {
+  if (i) {
+    s.offers ??= {};
+    s.offers[i] = n;
+  } else s.cap = n;
+  modal.close();
+  refreshPlan();
+  if (i) profile(i);
+}
+function refreshPlan() {
+  save();
+  if ($("#plan")) $("#plan").innerHTML = plan();
+  rows();
+}
+const needs = [
+  ["Guards", 4, "Four guards", (i) => P[i][3]?.includes("G")],
+  ["Forwards", 4, "Four forwards", (i) => P[i][3]?.includes("F")],
+  ["Centers", 2, "Two centers", (i) => P[i][3]?.includes("C")],
+  ["Playmaking", 2, "Two players with 3+ APG", (i) => +P[i][12] >= 3, 12],
+  [
+    "Shooting",
+    3,
+    "Three players shooting 36%+ from three",
+    (i) => +P[i][18] >= 36,
+    18,
+  ],
+  ["Rebounding", 2, "Two players with 5+ RPG", (i) => +P[i][11] >= 5, 11],
+  ["Rim protection", 1, "One player with 1+ BPG", (i) => +P[i][14] >= 1, 14],
+  ["Scoring", 3, "Three players with 10+ PPG", (i) => +P[i][10] >= 10, 10],
+];
+function assess() {
+  return needs
+    .map(([name, target, description, test, stat], index) => {
+      const fits = (i) =>
+        !!test(i) && (!stat || (+P[i][8] >= 3 && +P[i][9] >= 12));
+      const count = s.roster.filter(fits).length;
+      return {
+        name,
+        target,
+        description,
+        index,
+        count,
+        fits,
+        stat,
+        gap: Math.max(0, 1 - count / target),
+      };
+    })
+    .sort((a, b) => b.gap - a.gap);
+}
+function plan() {
+  const { cap, home, spent, incoming, left } = finances(),
+    report = assess(),
+    gaps = report.filter((n) => n.gap);
+  return `<section class=planning>
+ <div><div class=row><h3>NIL Budget</h3><button class="push bare" onclick="editFunds()">Edit budget</button></div>
+ <div class="balance ${left < 0 ? "over" : ""}">${dollars(Math.abs(left))} <small>${left < 0 ? "over budget" : "remaining"} · ${dollars(cap)} total</small></div>
+ <div class=track><div style="width:${Math.min(100, (100 * home) / (cap || 1))}%"></div><div style="width:${Math.min(100, (100 * incoming) / (cap || 1))}%"></div></div>
+ <div class="row wrap"><small>● ${s.sim ? "Returning" : "Current"} ${dollars(home)}</small><small>● Transfers ${dollars(incoming)}</small></div>
+ <small>Simulated costs · Select a player to edit their offer.</small></div>
+ <div><div class=row><h3>Team Needs</h3><button class="push bare" onclick="recommend()">View recommendations →</button></div>
+ <div class="row wrap targets">${(gaps.length ? gaps : report)
+   .slice(0, 3)
+   .map(
+     (n) =>
+       `<button onclick="recommend(${n.index})" class="${n.gap === 1 ? "urgent" : n.gap ? "short" : "met"}">${n.name} ${n.count}/${n.target}</button>`,
+   )
+   .join("")}</div>
+ <small>${gaps.length ? gaps[0].description + " needed. " + gaps.length + " of 8 targets below goal." : "All eight targets met. Explore upgrades by role."}</small></div></section>`;
+}
+function recommend(index) {
+  const report = assess(),
+    focus = report.find((n) => n.index === index) || report[0],
+    { left } = finances();
+  const candidates = ids
+    .filter(
+      (i) =>
+        P[i][0] != team &&
+        P[i][4] != "SR" &&
+        !s.roster.includes(i) &&
+        cost(i) <= left &&
+        focus.fits(i),
+    )
+    .map((i) => {
+      const extra = report.filter(
+        (n) => n.gap && n.index !== focus.index && n.fits(i),
+      );
+      return { i, extra, rank: (scores[i]?.ovr ?? 59) + extra.length * 4 };
+    })
+    .sort((a, b) => b.rank - a.rank || cost(a.i) - cost(b.i));
+  pop(
+    "Transfer recommendations",
+    `<p>${s.sim ? "Current rotation" : "Current roster before graduation"} · ${dollars(left)} available</p>
+ <select aria-label="Team need" style="width:100%" onchange="recommend(+this.value)">${report.map((n) => `<option value="${n.index}" ${n === focus ? "selected" : ""}>${n.name} · ${n.count}/${n.target} · ${n.gap === 1 ? "Critical" : n.gap ? "Needs depth" : "Met"}</option>`).join("")}</select>
+ <p>${focus.description}. ${focus.stat ? "Stat targets require 3+ games and 12+ MPG." : ""} Ranked by OVR with a four-point bonus for each additional gap filled. Only affordable hypothetical transfers are shown.</p>
+ ${!s.sim ? '<button onclick="simulate()">Sim to Next Year to recruit</button>' : ""}
+ <div class=list>${
+   candidates
+     .slice(0, 8)
+     .map(
+       ({ i, extra }) =>
+         `<div class="row prospect"><button class=bare onclick="profile('${i}')">${badge(i)}<span>${P[i][1]}<small>${T[P[i][0]][3]} · ${P[i][3]} · ${dollars(cost(i))}</small><small>${focus.stat ? P[i][focus.stat] + " " + cols[focus.stat] : focus.name}${extra.length ? " + " + extra.map((n) => n.name).join(", ") : ""}</small></span></button>${s.sim ? `<button class=push onclick="toggle('${i}');recommend(${focus.index})">Add</button>` : ""}</div>`,
+     )
+     .join("") ||
+   "<p>No affordable matches. Edit your budget, choose another need or negotiate an offer in the portal.</p>"
+ }</div>`,
+  );
 }
 go(0);
