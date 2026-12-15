@@ -150,16 +150,24 @@ def check_league(browser, url, width):
         page.locator(".team").first.click()
 
     choose("Gonzaga")
-    expect(page.locator(".model")).to_contain_text("#65 of 365")
+    expect(page.locator("#plan")).to_contain_text("#30 of 365")
+    click("Depth Chart")
+    first = page.evaluate("s.depth.slots[0]")
+    slots = page.locator(".slot button")
+    slots.first.click()
+    slots.nth(1).click()
+    assert page.evaluate("s.depth.slots[5]") == first
+    click("Auto lineup")
+    click("My Roster")
     click("Sim to Next Year")
     click("Advance season")
     assert page.evaluate("""schools.every(id => db[id].sim &&
       JSON.stringify(db[id].roster) === JSON.stringify(originals[id].filter(key => P[key][4] !== 'SR')))""")
-    expect(page.locator(".model")).to_contain_text("#115 of 364")
+    expect(page.locator("#plan")).to_contain_text("#60 of 364")
     assert page.evaluate("""standings({...originals, [team]:s.roster})[team].rank !== league[team].rank""")
     choose("Duke Blue")
     page.reload()
-    expect(page.locator(".model")).to_contain_text("2027–28")
+    expect(page.locator(".hero")).to_contain_text("2027–28")
     assert page.evaluate("s.roster.every(id => P[id][4] !== 'SR')")
     click("Reset season")
     page.get_by_role("dialog").get_by_role("button", name="Reset season").click()
@@ -177,10 +185,11 @@ def check_league(browser, url, width):
         click("Drop")
     click("Add Players")
     click("Fits only")
-    expect(page.locator(".needs")).to_contain_text("Guard depth")
+    page.locator('.filters input[name="19"]').fill("70")
+    expect(page.locator(".needs")).to_contain_text("Guards")
     page.get_by_label("Filter", exact=True).select_option("G")
     candidate = page.locator("tbody tr").first
-    expect(candidate.locator(".fit")).to_contain_text("Guard depth")
+    expect(candidate.locator(".fit")).to_contain_text("Guards")
     assert candidate.evaluate("row => row.lastElementChild.getBoundingClientRect().right <= innerWidth")
     player_id = candidate.evaluate("row => row.getAttribute('onclick').split(\"'\")[1]")
     before = page.evaluate("id => [league[team],league[P[id][0]]]", player_id)
@@ -194,8 +203,7 @@ def check_league(browser, url, width):
     assert page.evaluate("id => [league[team],league[P[id][0]]]", player_id) == after
     click("Compare")
     expect(page.locator(".track")).to_have_count(12)
-    assert page.evaluate("""teamRating([]) === null && sample([]) === null &&
-        estimate({production: 1, minutes: 1}) < estimate({production: 100, minutes: 100}) &&
+    assert page.evaluate("""strength([])[0] === null && temper(90, 1) < temper(90, 100) &&
         standings({a:s.roster,b:s.roster}).b.rank === 1""")
     # Import a pre-league simulation and a roster-only saved comparison.
     page.evaluate("""localStorage.portalGM = JSON.stringify({team:'2250',2250:{

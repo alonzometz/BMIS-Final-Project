@@ -2,49 +2,38 @@
 const originals = Object.fromEntries(Object.keys(T).map(id => [id, []]))
 for (const id of Object.keys(P)) originals[P[id][0]].push(id)
 
-function sample(player) {
-  const games = Number(player[8])
-  const mpg = Number(player[9])
-  const stats = player.slice(10, 16)
-  if (!(games > 0 && mpg > 0) || stats.length !== 6 ||
-      stats.some(x => x == null || x === '' || !Number.isFinite(Number(x)))) return null
-  const [points, rebounds, assists, steals, blocks, turnovers] = stats.map(Number)
-  const production = points + 0.7 * rebounds + 1.2 * assists + 2 * steals + 1.5 * blocks - 1.5 * turnovers
-  return {minutes: games * mpg, mpg, production: games * production}
+function strength(roster, selected = []) {
+  const rotation = arrange(roster, [...selected]).slice(0,5).filter(Boolean)
+  const reserves = roster.filter(id => !rotation.includes(id) && scores[id]).sort(byRating).slice(0,5)
+  const starters = rotation.filter(id => scores[id])
+  const rated = [...starters,...reserves]
+  const minutes = rated.reduce((sum,id) => sum + gameRatings[id][3] * Number(P[id][9]), 0)
+  if (rated.length < 5 || minutes < 300 || !starters.length) return [null,null,null,null,null]
+  function mean(group, key) {
+    return group.length ? group.reduce((sum,id) => sum + scores[id][key], 0) / group.length : null
+  }
+  function combined(key) {
+    const first = mean(starters,key)
+    const bench = mean(reserves,key)
+    // Each measured reserve carries 6% of the grade, up to a full 30% bench.
+    return Math.round(first + ((bench ?? first) - first) * reserves.length * 0.06)
+  }
+  return [combined('ovr'),combined('off'),combined('def'),Math.round(mean(starters,'ovr')),
+    reserves.length ? Math.round(mean(reserves,'ovr')) : null]
 }
 
-const samples = Object.fromEntries(Object.entries(P).map(([id, player]) => [id, sample(player)]))
-const measured = Object.values(samples).filter(Boolean)
-const average = measured.reduce((sum, row) => sum + row.production, 0) /
-                measured.reduce((sum, row) => sum + row.minutes, 0)
-
-function estimate(row) {
-  if (!row) return null
-  const margin = (row.production - row.minutes * average) * 40 / (row.minutes + 180)
-  return Math.round(Math.max(0, Math.min(100, 50 + 3 * margin)))
+function standings(rosters, live = false) {
+  const grades = Object.fromEntries(Object.entries(rosters).map(([id, roster]) =>
+    [id, strength(roster, live ? db[id].depth?.slots ?? db[id].starters : [])]))
+  const sorted = Object.values(grades).map(values => values[0]).filter(x => x !== null).sort((a,b) => b - a)
+  return Object.fromEntries(Object.entries(grades).map(([id, values]) => {
+    const score = values[0]
+    const rank = score === null ? null : sorted.indexOf(score) + 1
+    return [id, {score, rank, count:sorted.length, values:[...values,rank]}]
+  }))
 }
 
-const ratings = Object.fromEntries(Object.entries(samples).map(([id, row]) => [id, estimate(row)]))
-
-function teamRating(roster) {
-  const rotation = roster.filter(id => samples[id]).sort((a,b) => samples[b].mpg - samples[a].mpg).slice(0, 8)
-  const minutes = rotation.reduce((sum,id) => sum + samples[id].minutes, 0)
-  if (rotation.length < 5 || minutes < 300) return null
-  const weight = rotation.reduce((sum,id) => sum + samples[id].mpg, 0)
-  const weighted = rotation.reduce((sum,id) => sum + ratings[id] * samples[id].mpg, 0)
-  return Number((weighted / weight).toFixed(1))
-}
-
-function standings(rosters) {
-  const scores = Object.fromEntries(Object.entries(rosters).map(([id, roster]) => [id, teamRating(roster)]))
-  const sorted = Object.values(scores).filter(x => x !== null).sort((a,b) => b - a)
-  return Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, {
-    score, rank: score === null ? null : sorted.indexOf(score) + 1, count: sorted.length
-  }]))
-}
-
-const baseline = standings(originals)
-let league = baseline
+let baseline, league
 let fitsOnly = false
 let owners = new Map()
 
@@ -54,10 +43,13 @@ function refreshLeague() {
   for (const [schoolId, roster] of Object.entries(rosters)) {
     for (const id of roster) owners.set(id, schoolId)
   }
-  league = db.nextYear ? standings(rosters) : baseline
+  league = standings(rosters, true)
 }
 
 function removePlayer(state, id) {
+  if (state.depth) {
+    state.depth.slots = state.depth.slots.map(key => key === id ? null : key)
+  }
   state.roster = state.roster.filter(key => key !== id)
   state.starters = state.starters.filter(key => key !== id)
 }
@@ -66,6 +58,7 @@ function setSeason(nextYear) {
   db.nextYear = nextYear
   for (const id of schools) {
     const state = db[id]
+    delete state.depth
     state.sim = nextYear
     state.roster = originals[id].filter(key => !nextYear || P[key][4] !== 'SR')
     state.starters = []
@@ -73,15 +66,17 @@ function setSeason(nextYear) {
 }
 
 function initializeLeague() {
+  baseline = standings(originals)
   for (const id of schools) teamState(id)
   const prior = schools.filter(id => db[id].sim)
   if (db.nextYear === undefined && prior.length) {
     // Preserve independent legacy plans before resolving duplicate transfers.
-    const plans = prior.map(id => ({id, roster:db[id].roster, starters:db[id].starters}))
+    const plans = prior.map(id => ({id, roster:db[id].roster, starters:db[id].starters, depth:db[id].depth}))
     setSeason(true)
     for (const plan of plans) {
       const state = db[plan.id]
       state.saved.push({roster:plan.roster, starters:plan.starters})
+      if (plan.depth) state.depth = plan.depth
       state.roster = [...plan.roster]
       state.starters = [...plan.starters]
     }
@@ -96,8 +91,7 @@ function initializeLeague() {
         if (claims.has(key) && claims.get(key) !== id) removePlayer(db[id], key)
       }
     }
-  } else if (!db.nextYear) setSeason(false)
-  refreshLeague()
+  } else if (!db.nextYear) db.nextYear = false
 }
 
 function rankText(record) {
@@ -109,29 +103,11 @@ function modelPanel(compare = false) {
   return `<div class="model">
     ${compare && s.sim ? summary('2026–27',baseline[team]) : ''}
     ${summary(s.sim ? '2027–28' : '2026–27',league[team])}
-    <button onclick="modelInfo()">How ratings work</button></div>`
+    <button onclick="explainStrength()">How ratings work</button></div>`
 }
 
-function modelInfo() {
-  pop('Model estimates', `<p>December 14, 2026 snapshot. Player production = PTS + 0.7 REB + 1.2 AST + 2 STL + 1.5 BLK − 1.5 TO.</p>
-    <p>League average is 50. Each point of production per 40 minutes above or below the minutes-weighted average moves the rating by 3, capped at 0–100. We add 180 league-average minutes to reduce small-sample swings.</p>
-    <p>Teams use up to eight rated players with the highest minutes per game, weighted by those minutes. Ranking requires five rated players and 300 combined minutes. Equal scores share a rank.</p>
-    <p>Missing lines are excluded. This early sample omits schedule strength, shooting efficiency and much of defense. All ${schools.length} teams advance together. Listed seniors leave by default. Transfers move between rosters. No future recruiting classes are assumed.</p>`)
-}
-
-function needLabels(roster) {
-  const needs = []
-  for (const [position, target, label] of [['G',4,'Guard depth'],['F',3,'Forward depth'],['C',1,'Center depth']]) {
-    const matches = id => P[id][3]?.includes(position)
-    if (roster.filter(matches).length < target) needs.push({label, matches})
-  }
-  const experienced = id => samples[id]?.minutes >= 100
-  const regulars = roster.filter(experienced)
-  if (regulars.length >= 5) {
-    for (const [column, minimum, label] of [[12,3,'Playmaking'],[11,5,'Rebounding']]) {
-      const matches = id => experienced(id) && Number(P[id][column]) >= minimum
-      if (regulars.filter(matches).length < 2) needs.push({label, matches})
-    }
-  }
-  return needs
+function explainStrength() {
+  pop('Team strength estimates', `<p>Player grades use opponent-adjusted game logs. Production 30%, schedule 25%, true shooting 15%, defensive stats 15%, production per 40 minutes 10%, consistency 5%. Short samples are shrunk again toward 72 using 60 prior minutes.</p>
+  <p>The depth chart sets starters. Each rated reserve in the best five contributes 6% of the grade. Rated starters share the rest. Planned minutes are for rotation planning only. At least five rated players and 300 estimated minutes are required. Missing grades are excluded.</p>
+  <p>All ${schools.length} programs advance together. National rank compares rounded overall scores in the same season, with tied ranks shared. No incoming recruits are assumed. These are early-season estimates from December 14, 2026.</p><button onclick="go(4)">Edit depth chart</button>`)
 }
