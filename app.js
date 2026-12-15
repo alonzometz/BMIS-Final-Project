@@ -641,15 +641,37 @@ function ranked(values) {
     1 + schools.filter((t) => t !== team && baselines[t][0] > values[0]).length;
   return [...values, rank];
 }
-const formatGrade = (n, k) => (k === 5 ? "#" + n : n.toFixed(1));
+// Compare rounded grades within each category so identical displayed scores share a color.
+const gradeScale = [
+  ["#83162b","#fff"], ["#b5263d","#fff"], ["#f5a6a5","#691425"],
+  ["#ffe1dd","#8d2932"], ["#edf0f5","#39465c"],
+  ["#d6f5df","#145737"], ["#85dda9","#073f2a"],
+  ["#087449","#fff"], ["#00472d","#fff"]
+];
+function formatGrade(n,k){
+ const value=Math.round(n);
+ let percentile;
+ if(k===5) percentile=(schools.length-value)/(schools.length-1);
+ else{
+ let below=0,tied=0;
+ for(const t of schools){
+ const other=Math.round(baselines[t][k]);
+ if(other<value)below++;
+ if(other===value)tied++;
+ }
+ percentile=(below+tied/2)/schools.length;
+ }
+ const [bg,ink]=gradeScale[Math.round(percentile*(gradeScale.length-1))];
+ return `<b class="team-grade" style="background:${bg};color:${ink}">${k===5?"#":""}${value}</b>`;
+}
 function strengthPanel() {
   const now = ranked(strength(s.roster, s.depth?.slots)),
     base = ranked(baselines[team]);
   return `<div><div class=row><h3>Team Strength</h3><button class="push bare" onclick="explainStrength()">How ratings work</button></div>
  <div class=grades>${labels
    .map((name, k) => {
-     const delta = Math.round((now[k] - base[k]) * (k === 5 ? -10 : 10)) / 10;
-     return `<div><small>${name}</small><b>${formatGrade(now[k], k)}</b> <span class="${delta > 0 ? "rise" : delta < 0 ? "fall" : ""}">${delta ? (delta > 0 ? "▲" : "▼") + Math.abs(delta) : "—"}</span></div>`;
+     const delta = (Math.round(now[k])-Math.round(base[k]))*(k===5?-1:1);
+     return `<div><small>${name}</small>${formatGrade(now[k], k)} <span class="${delta > 0 ? "rise" : delta < 0 ? "fall" : ""}">${delta ? (delta > 0 ? "▲" : "▼") + Math.abs(delta) : "—"}</span></div>`;
    })
    .join(
      "",
@@ -658,7 +680,7 @@ function strengthPanel() {
 function explainStrength() {
   pop(
     "Team Strength",
-    `<p>Overall, offense and defense each combine 70% of the starting five’s average with 30% of the five highest-rated reserves’ average. Both groups use overall rating to select players.</p><p>The depth chart determines starters. Auto lineups prioritize position fit. Minutes do not affect these scores. Unrated players count as 60 and vacant spots as zero.</p><p>National rank compares overall against the other ${schools.length - 1} original teams. Ties share a rank. Arrows show improvement or decline from your original automatic lineup. This is a simulated ranking.</p><button onclick="go(4)">Edit depth chart</button>`,
+    `<p>Overall, offense and defense each combine 70% of the starting five’s average with 30% of the five highest-rated reserves’ average. Both groups use overall rating to select players.</p><p>The depth chart determines starters. Auto lineups prioritize position fit. Minutes do not affect these scores. Unrated players count as 60 and vacant spots as zero.</p><p>Colors compare each category with the original Division I rosters. Dark green marks the strongest results and dark red the weakest. National rank uses overall before rounding to compare your team against the other ${schools.length - 1} original teams. Ties share a rank. Arrows show improvement or decline from your original automatic lineup. This is a simulated ranking.</p><button onclick="go(4)">Edit depth chart</button>`,
   );
 }
 function refreshPlan() {
