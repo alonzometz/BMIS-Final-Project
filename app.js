@@ -265,7 +265,7 @@ function render() {
 }
 function value(i, k) {
   let a = P[i];
-  if (k == 20) return cost(i);
+
   if (k == 19) return scores[i]?.ovr;
   if (k == 0) return T[a[0]][3];
   if (k == 4 && s.sim) return { FR: "SO", SO: "JR", JR: "SR", SR: "SR" }[a[k]];
@@ -295,7 +295,6 @@ function rows() {
   let c = [
     1,
     19,
-    20,
     ...(page == 2 ? [0] : []),
     3,
     4,
@@ -315,7 +314,7 @@ function rows() {
     ? '<p style="padding:20px">No matches found.</p>'
     : teams
       ? `<div class=grid>${arr.map((i) => `<button class=team onclick="go(0,'${i}')">${logo(i)}<div>${T[i][0]}<small>${T[i][1]}</small></div></button>`).join("")}</div>`
-      : `<div class=scroll><table><thead><tr>${c.map((k) => `<th class="${k == sort ? "sorted" : ""}" onclick="dir=sort==${k}?-dir:${k}<8?1:-1;sort=${k};rows()">${k == 20 ? "NIL $" : k == 19 ? "OVR" : cols[k].toUpperCase()} ${k == sort ? (dir < 0 ? "↓" : "↑") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${[
+      : `<div class=scroll><table><thead><tr>${c.map((k) => `<th class="${k == sort ? "sorted" : ""}" onclick="dir=sort==${k}?-dir:${k}<8?1:-1;sort=${k};rows()">${k == 19 ? "OVR" : cols[k].toUpperCase()} ${k == sort ? (dir < 0 ? "↓" : "↑") : ""}</th>`).join("")}<th></th></tr></thead><tbody>${[
           ...arr,
         ]
           .sort((a, b) => {
@@ -333,7 +332,7 @@ function rows() {
           .slice(0, limit)
           .map(
             (i) =>
-              `<tr onclick="profile('${i}')">${c.map((k) => `<td class="${sort == k ? "sorted" : ""}">${k == 1 ? `<div class=player>${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></div>` : k == 20 ? dollars(cost(i)) : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
+              `<tr onclick="profile('${i}')">${c.map((k) => `<td class="${sort == k ? "sorted" : ""}">${k == 1 ? `<div class=player>${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></div>` : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
           )
           .join(
             "",
@@ -354,7 +353,7 @@ function help() {
 function profile(i) {
   pop(
     P[i][1],
-    `<p>${T[P[i][0]][0]} • 2026–27</p><div class="row wrap offer">Simulated NIL · ${dollars(cost(i))}<button class=push onclick="editFunds('${i}')">Edit offer</button></div>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? "Drop player" : "Add to roster"}</button>` : ""}`,
+    `<p>${T[P[i][0]][0]} • 2026–27</p>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? "Drop player" : "Add to roster"}</button>` : ""}`,
   );
 }
 function simulate() {
@@ -383,12 +382,6 @@ function toggle(i) {
   let a = s.roster;
   if (a.includes(i)) a.splice(a.indexOf(i), 1);
   else {
-    const short = cost(i) - finances().left;
-    if (P[i][0] != team && short > 0)
-      return pop(
-        "Over budget",
-        `<p>Signing ${P[i][1]} would put you ${dollars(short)} over budget. Reduce the offer, raise your budget or drop a player.</p><div class=row><button onclick="editFunds('${i}')">Edit offer</button><button onclick="editFunds()">Edit budget</button></div>`,
-      );
     a.push(i);
   }
   if (s.depth) syncDepth();
@@ -418,12 +411,29 @@ function reset() {
   );
 }
 function snapshot() {
+  s.savedGrades ??= [];
+  s.savedGrades[s.saved.length] = strength(s.roster, s.depth?.slots);
   s.saved.push([...s.roster]);
   go(3);
 }
 function comparison() {
   let sets = [original(), s.roster, ...s.saved];
-  return `<section><div class=tools><h2>Compare rosters</h2><button class=push onclick="snapshot()">Save current roster</button></div><p style="margin:0 22px 20px">NIL totals use current offers for every lineup. Sums of individual 2026–27 per-game averages. These totals do not predict team performance. Players without stats are excluded from totals.</p><div class=scroll><table><thead><tr><th>ROSTER</th><th>PLAYERS</th><th>SIM. NIL</th><th>WITH STATS</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th></th></tr></thead><tbody>${sets.map((r, j) => `<tr onclick="lineup(${j})"><td>${["Original", "Current"][j] || "Saved " + (j - 1)}</td><td>${r.length}</td><td>${dollars(payroll(r))}</td><td>${r.filter((i) => P[i][8]).length}</td>${[10, 11, 12, 13, 14].map((k) => `<td>${r.reduce((a, i) => a + (+P[i][k] || 0), 0).toFixed(1)}</td>`).join("")}<td>${j > 1 ? `<button onclick="event.stopPropagation();s.saved.splice(${j - 2},1);render()">Delete</button>` : "View"}</td></tr>`).join("")}</tbody></table></div></section>`;
+  return `<section><div class=tools><h2>Compare rosters</h2><button class=push onclick="snapshot()">Save current roster</button></div><p style="margin:0 22px 20px">Sums of individual 2026–27 per-game averages. These totals do not predict team performance. Players without stats are excluded from totals.</p><div class=scroll><table><thead><tr><th>ROSTER</th><th>PLAYERS</th>${labels.map((l) => `<th>${l.toUpperCase()}</th>`).join("")}<th>WITH STATS</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th></th></tr></thead><tbody>${sets
+    .map(
+      (r, j) =>
+        `<tr onclick="lineup(${j})"><td>${["Original", "Current"][j] || "Saved " + (j - 1)}</td><td>${r.length}</td>${ranked(
+          j === 0
+            ? baselines[team]
+            : j === 1
+              ? strength(r, s.depth?.slots)
+              : (s.savedGrades?.[j - 2] ?? strength(r)),
+        )
+          .map((n, k) => `<td>${formatGrade(n, k)}</td>`)
+          .join(
+            "",
+          )}<td>${r.filter((i) => P[i][8]).length}</td>${[10, 11, 12, 13, 14].map((k) => `<td>${r.reduce((a, i) => a + (+P[i][k] || 0), 0).toFixed(1)}</td>`).join("")}<td>${j > 1 ? `<button onclick="event.stopPropagation();s.savedGrades?.splice(${j - 2},1);s.saved.splice(${j - 2},1);render()">Delete</button>` : "View"}</td></tr>`,
+    )
+    .join("")}</tbody></table></div></section>`;
 }
 function lineup(j) {
   pop(
@@ -475,7 +485,7 @@ const height = (i) => {
 function advanced() {
   return `<details class=advanced open><summary>Advanced filters <span id=active></span></summary>
  <div class=filters oninput="applyFilter(event.target)">
- <label>Max NIL ($)<input type=number name=maxCost min=0 placeholder="Any"></label><label>Conference<select name=conf><option value="">Any</option>${[
+ <label>Conference<select name=conf><option value="">Any</option>${[
    ...new Set(schools.map((i) => T[i][1])),
  ]
    .sort()
@@ -496,28 +506,31 @@ function applyFilter(el) {
 }
 function matches(i) {
   return Object.entries(criteria).every(([key, v]) => {
-    if (key == "maxCost") return cost(i) <= +v;
     if (key == "conf") return T[P[i][0]][1] == v;
     if (key == "years") return { FR: 3, SO: 2, JR: 1 }[P[i][4]] == v;
     return Number(key == "height" ? height(i) : value(i, +key)) >= Number(v);
   });
 }
 const positions = ["PG", "SG", "SF", "PF", "C"];
+const byRating = (a, b) => (scores[b]?.ovr || 0) - (scores[a]?.ovr || 0);
+function arrange(roster, slots) {
+  const available = roster.filter((i) => !slots.includes(i)).sort(byRating);
+  for (let j = 0; j < Math.max(15, roster.length); j++) {
+    if (slots[j]) continue;
+    const idx = available.findIndex((i) => P[i][3]?.includes("GGFFC"[j % 5]));
+    slots[j] = available.splice(Math.max(0, idx), 1)[0] || null;
+  }
+  return slots;
+}
 function syncDepth() {
   const auto = !s.depth;
   const d = (s.depth ??= { slots: [], mins: [] });
-  d.slots = d.slots.map((i) => (s.roster.includes(i) ? i : null));
-  const remaining = s.roster
-    .filter((i) => !d.slots.includes(i))
-    .sort((a, b) => (scores[b]?.ovr || 0) - (scores[a]?.ovr || 0));
-  for (let j = 0; j < Math.max(15, s.roster.length); j++) {
-    if (!d.slots[j]) {
-      const target = "GGFFC"[j % 5];
-      let idx = remaining.findIndex((i) => P[i][3]?.includes(target));
-      d.slots[j] = remaining.splice(Math.max(0, idx), 1)[0] || null;
-      d.mins[j] = 0;
-    }
-  }
+  const prev = d.slots;
+  d.slots = arrange(
+    s.roster,
+    prev.map((i) => (s.roster.includes(i) ? i : null)),
+  );
+  d.mins = d.slots.map((i, j) => (i && prev[j] === i ? d.mins[j] : 0));
   if (auto) allocate();
   save();
 }
@@ -593,44 +606,60 @@ function chart() {
      : ""
  }</section>`;
 }
-const dollars = (n) =>
-  n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
-const estimate = (i) => 10000 + 1000 * ((scores[i]?.ovr ?? 60) - 60) ** 2;
-const cost = (i) => s.offers?.[i] ?? estimate(i);
-const payroll = (r) => r.reduce((a, i) => a + cost(i), 0);
-function finances() {
-  const cap =
-    s.cap ??
-    Math.ceil(original().reduce((a, i) => a + estimate(i), 0) / 8000) * 10000;
-  const home = payroll(s.roster.filter((i) => P[i][0] == team));
-  const spent = payroll(s.roster);
-  return { cap, home, spent, incoming: spent - home, left: cap - spent };
+const labels = [
+  "Overall",
+  "Offense",
+  "Defense",
+  "Starting five",
+  "Bench",
+  "National rank",
+];
+function strength(roster, slots) {
+  const starters = (slots || arrange(roster, [])).slice(0, 5).filter(Boolean);
+  const bench = roster
+    .filter((i) => !starters.includes(i))
+    .sort(byRating)
+    .slice(0, 5);
+  const mean = (group, key) =>
+    group.reduce((n, i) => n + (scores[i]?.[key] ?? 60), 0) / 5;
+  const round = (n) => Math.round(n * 10) / 10;
+  const combined = (key) =>
+    round(0.7 * mean(starters, key) + 0.3 * mean(bench, key));
+  return [
+    combined("ovr"),
+    combined("off"),
+    combined("def"),
+    round(mean(starters, "ovr")),
+    round(mean(bench, "ovr")),
+  ];
 }
-function editFunds(i) {
-  const f = finances(),
-    player = !!i,
-    current = player ? cost(i) : f.cap;
+const baselines = Object.fromEntries(
+  schools.map((t) => [t, strength(ids.filter((i) => P[i][0] === t))]),
+);
+function ranked(values) {
+  const rank =
+    1 + schools.filter((t) => t !== team && baselines[t][0] > values[0]).length;
+  return [...values, rank];
+}
+const formatGrade = (n, k) => (k === 5 ? "#" + n : n.toFixed(1));
+function strengthPanel() {
+  const now = ranked(strength(s.roster, s.depth?.slots)),
+    base = ranked(baselines[team]);
+  return `<div><div class=row><h3>Team Strength</h3><button class="push bare" onclick="explainStrength()">How ratings work</button></div>
+ <div class=grades>${labels
+   .map((name, k) => {
+     const delta = Math.round((now[k] - base[k]) * (k === 5 ? -10 : 10)) / 10;
+     return `<div><small>${name}</small><b>${formatGrade(now[k], k)}</b> <span class="${delta > 0 ? "rise" : delta < 0 ? "fall" : ""}">${delta ? (delta > 0 ? "▲" : "▼") + Math.abs(delta) : "—"}</span></div>`;
+   })
+   .join(
+     "",
+   )}</div><small>Change vs. original roster · PortalGM estimates</small></div>`;
+}
+function explainStrength() {
   pop(
-    player ? P[i][1] : "NIL budget",
-    `<p>${player ? "Set a simulated offer for this player. Only rostered players count toward spending." : "Set the season budget for " + T[team][0] + ". Your settings stay with this program."}</p>
- <form onsubmit="event.preventDefault();setFunds('${i || ""}',this.amount.valueAsNumber)">
- <label>${player ? "Offer" : "Budget"} ($)<input type=number min=0 max=999999999 step=1 required name=amount value="${current}"></label>
- <p>Simulated amounts only. Player estimates start at $10,000 plus $1,000 × (OVR − 60)². Unrated players start at $10,000. Default budgets use 125% of original estimates rounded up to $10,000.</p>
- <div class="row wrap"><button type=button onclick="setFunds('${i || ""}',null)">Use default</button><button class="primary push">Save ${player ? "offer" : "budget"}</button></div></form>`,
+    "Team Strength",
+    `<p>Overall, offense and defense each combine 70% of the starting five’s average with 30% of the five highest-rated reserves’ average. Both groups use overall rating to select players.</p><p>The depth chart determines starters. Auto lineups prioritize position fit. Minutes do not affect these scores. Unrated players count as 60 and vacant spots as zero.</p><p>National rank compares overall against the other ${schools.length - 1} original teams. Ties share a rank. Arrows show improvement or decline from your original automatic lineup. This is a simulated ranking.</p><button onclick="go(4)">Edit depth chart</button>`,
   );
-}
-function setFunds(i, n) {
-  if (i) {
-    s.offers ??= {};
-    s.offers[i] = n;
-  } else s.cap = n;
-  modal.close();
-  refreshPlan();
-  if (i) profile(i);
 }
 function refreshPlan() {
   save();
@@ -673,16 +702,10 @@ function assess() {
     .sort((a, b) => b.gap - a.gap);
 }
 function plan() {
-  const { cap, home, spent, incoming, left } = finances(),
-    report = assess(),
+  const report = assess(),
     gaps = report.filter((n) => n.gap);
   return `<section class=planning>
- <div><div class=row><h3>NIL Budget</h3><button class="push bare" onclick="editFunds()">Edit budget</button></div>
- <div class="balance ${left < 0 ? "over" : ""}">${dollars(Math.abs(left))} <small>${left < 0 ? "over budget" : "remaining"} · ${dollars(cap)} total</small></div>
- <div class=track><div style="width:${Math.min(100, (100 * home) / (cap || 1))}%"></div><div style="width:${Math.min(100, (100 * incoming) / (cap || 1))}%"></div></div>
- <div class="row wrap"><small>● ${s.sim ? "Returning" : "Current"} ${dollars(home)}</small><small>● Transfers ${dollars(incoming)}</small></div>
- <small>Simulated costs · Select a player to edit their offer.</small></div>
- <div><div class=row><h3>Team Needs</h3><button class="push bare" onclick="recommend()">View recommendations →</button></div>
+${strengthPanel()} <div><div class=row><h3>Team Needs</h3><button class="push bare" onclick="recommend()">View recommendations →</button></div>
  <div class="row wrap targets">${(gaps.length ? gaps : report)
    .slice(0, 3)
    .map(
@@ -694,15 +717,13 @@ function plan() {
 }
 function recommend(index) {
   const report = assess(),
-    focus = report.find((n) => n.index === index) || report[0],
-    { left } = finances();
+    focus = report.find((n) => n.index === index) || report[0];
   const candidates = ids
     .filter(
       (i) =>
         P[i][0] != team &&
         P[i][4] != "SR" &&
         !s.roster.includes(i) &&
-        cost(i) <= left &&
         focus.fits(i),
     )
     .map((i) => {
@@ -711,23 +732,28 @@ function recommend(index) {
       );
       return { i, extra, rank: (scores[i]?.ovr ?? 59) + extra.length * 4 };
     })
-    .sort((a, b) => b.rank - a.rank || cost(a.i) - cost(b.i));
+    .sort((a, b) => b.rank - a.rank);
   pop(
     "Transfer recommendations",
-    `<p>${s.sim ? "Current rotation" : "Current roster before graduation"} · ${dollars(left)} available</p>
+    `<p>${s.sim ? "Current rotation" : "Current roster before graduation"}</p>
  <select aria-label="Team need" style="width:100%" onchange="recommend(+this.value)">${report.map((n) => `<option value="${n.index}" ${n === focus ? "selected" : ""}>${n.name} · ${n.count}/${n.target} · ${n.gap === 1 ? "Critical" : n.gap ? "Needs depth" : "Met"}</option>`).join("")}</select>
- <p>${focus.description}. ${focus.stat ? "Stat targets require 3+ games and 12+ MPG." : ""} Ranked by OVR with a four-point bonus for each additional gap filled. Only affordable hypothetical transfers are shown.</p>
+ <p>${focus.description}. ${focus.stat ? "Stat targets require 3+ games and 12+ MPG." : ""} Ranked by OVR with a four-point bonus for each additional gap filled.</p>
  ${!s.sim ? '<button onclick="simulate()">Sim to Next Year to recruit</button>' : ""}
  <div class=list>${
    candidates
      .slice(0, 8)
      .map(
        ({ i, extra }) =>
-         `<div class="row prospect"><button class=bare onclick="profile('${i}')">${badge(i)}<span>${P[i][1]}<small>${T[P[i][0]][3]} · ${P[i][3]} · ${dollars(cost(i))}</small><small>${focus.stat ? P[i][focus.stat] + " " + cols[focus.stat] : focus.name}${extra.length ? " + " + extra.map((n) => n.name).join(", ") : ""}</small></span></button>${s.sim ? `<button class=push onclick="toggle('${i}');recommend(${focus.index})">Add</button>` : ""}</div>`,
+         `<div class="row prospect"><button class=bare onclick="profile('${i}')">${badge(i)}<span>${P[i][1]}<small>${T[P[i][0]][3]} · ${P[i][3]}</small><small>${focus.stat ? P[i][focus.stat] + " " + cols[focus.stat] : focus.name}${extra.length ? " + " + extra.map((n) => n.name).join(", ") : ""}</small></span></button>${s.sim ? `<button class=push onclick="toggle('${i}');recommend(${focus.index})">Add</button>` : ""}</div>`,
      )
-     .join("") ||
-   "<p>No affordable matches. Edit your budget, choose another need or negotiate an offer in the portal.</p>"
+     .join("") || "<p>No matches for this need. Try another role.</p>"
  }</div>`,
   );
+}
+for (const state of Object.values(db)) {
+  if (state?.roster) {
+    delete state.cap;
+    delete state.offers;
+  }
 }
 go(0);
