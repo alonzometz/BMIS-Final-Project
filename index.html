@@ -9,6 +9,13 @@
 @media(max-width:1130px){.slot .face,nav svg{display:none}nav{gap:12px;margin:0}.slot{flex-wrap:wrap}.slot label{display:flex;padding:6px}}
 @media(max-width:900px){.head{display:none}.lane{display:block}.lane strong{display:block;text-align:left;margin:14px 0 6px}.slot{margin-bottom:5px;min-height:55px}.slot .face{display:block}.depth{padding:12px}.lane .slot:before{content:'3rd';font-size:11px;width:36px;margin-left:8px;color:#647792}.lane .slot:nth-child(2):before{content:'Start'}.lane .slot:nth-child(3):before{content:'2nd'}.advanced{margin:0 10px 12px}.slot button{gap:5px;padding:6px}}
 @media(max-width:740px){nav{gap:5px}nav button{font-size:clamp(9px,2.7vw,12px)}.slot .face{display:none}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.depth .grid{grid-template-columns:1fr}}
+.hero{background:linear-gradient(110deg,#081427 0%,color-mix(in srgb,var(--team) 42%,#091529) 43%,color-mix(in srgb,var(--team) 85%,#293447) 70%,color-mix(in srgb,var(--team) 42%,#081224) 100%)}
+.hero:before{background:linear-gradient(90deg,#07132655 20%,#07132669 46%,transparent 73%)}
+.hero .mascot{position:absolute;z-index:-1;pointer-events:none;left:66%;top:50%;transform:translate(-50%,-50%);width:min(36%,420px);height:145%;object-fit:contain;filter:grayscale(1) contrast(.72) brightness(1.55);mix-blend-mode:screen;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 36%,#000 65%,transparent),linear-gradient(transparent 11%,#000 40%,#000 59%,transparent 89%);mask-composite:intersect}
+.hero .alternate{filter:grayscale(1) invert(1);width:min(40%,510px);height:182%;opacity:.45}
+.hero h1{text-shadow:0 2px 10px #07132677}
+@media(max-width:970px){.hero .mascot{opacity:.32}}
+@media(max-width:740px){.hero .mascot{left:79%;width:74%;height:130%;opacity:.34;top:43%}.hero:before{background:#06152c44}.hero h1{text-shadow:0 1px 5px #071326}}
 </style>
 <header></header><main></main><center style="margin-bottom:24px"><a style="color:#526480" href="PortalGM.html" download>Download standalone simulator</a></center><dialog></dialog>
 <script src=lucide.js></script><script src=data.js></script><script src=app.js></script></html>
