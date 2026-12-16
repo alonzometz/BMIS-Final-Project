@@ -91,6 +91,40 @@ section .model,.needs{margin:12px 16px 18px}
 .team .totals{grid-template-columns:repeat(3,1fr);margin-bottom:0;gap:4px}
 .team .totals b{font-size:14px}
 @media(max-width:740px){.totals{grid-template-columns:repeat(3,1fr)}}
+.signal,.prospect-row,.board-tools form,.compare-pick{display:flex;gap:6px;align-items:center}
+.signal small,.board-link{white-space:normal;overflow-wrap:anywhere}
+.star{font-size:24px;padding:0;min-width:40px;min-height:40px;justify-content:center;color:#875000;background:#fff8e7;border:0}
+.star[aria-pressed=true]{background:#ffe2a8}
+.board-tools{display:grid;gap:10px}
+.board-tools select{max-width:100%;width:100%}
+.board-tools input{border:1px solid #dce2eb;padding:10px;min-width:0;flex:1}
+.prospect-row{padding:8px 0;border-bottom:1px solid #e4e9ef}
+.prospect-row button:last-child,.compare-pick button{margin-left:auto}
+.compare-pick{padding:12px;background:#e3efff;border-radius:10px;margin:10px 0}
+.player-chart td:first-child,.player-chart th:first-child{text-align:center;padding:4px}
+.player-chart td:last-child .track span{background:#dc641f}
+.court-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:24px}
+.floor{position:relative;overflow:hidden;min-height:420px;background:repeating-linear-gradient(90deg,#e9b578 0 22px,#e2ae72 22px 44px);border:5px solid #192c48;border-radius:16px}
+.floor:before,.floor:after,.paint,.paint:before,.paint:after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:3px solid #fff9e9;pointer-events:none}
+.floor:before{width:88%;height:71%;border-radius:0 0 50% 50%;top:-6%}
+.floor:after{width:28%;height:30%;border-radius:50%;bottom:-16%}
+.paint{width:30%;height:37%;top:-3px;background:#183664aa}
+.paint:before{width:95%;aspect-ratio:1;bottom:0;transform:translate(-50%,50%);border-radius:50%}
+.paint:after{border-color:#ff7438;background:#fff6;top:10%;width:19px;height:19px;border-radius:50%}
+.court-player{flex-direction:column;justify-content:center;text-align:center;font-size:12px;gap:4px;cursor:grab;padding:7px 3px;overflow-wrap:anywhere;touch-action:none}
+.court-player img{pointer-events:none}
+.court-player.selected,.court-player.target{outline:4px solid #ff722a}
+.floor .court-player{position:absolute;z-index:1;width:29%;max-width:145px;transform:translate(-50%,-50%);background:#102542;color:white;border-color:#ffffff55;box-shadow:0 4px 10px #23170a40}
+.floor small{color:#ffcf90;font-weight:700}
+.floor [data-slot="0"]{top:82%;left:50%}
+.floor [data-slot="1"]{top:58%;left:17%}
+.floor [data-slot="2"]{top:58%;left:83%}
+.floor [data-slot="3"]{top:21%;left:21%}
+.floor [data-slot="4"]{top:24%;left:73%}
+.court-side .totals,.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.court-side h3{margin:12px 0}
+.subs{max-height:260px;overflow:auto;padding:5px;background:#f1f4fa;border-radius:10px}
+@media(max-width:800px){.court-layout{grid-template-columns:minmax(0,1fr)}.court-player{font-size:11px}.court-player small{font-size:11px}.subs{display:flex;overflow:auto}.subs button{min-width:96px;touch-action:pan-x}.signal small{font-size:11px}}
 </style>
 <header></header><main></main><center style="margin-bottom:24px"><a style="color:#526480" href="PortalGM.html" download>Download standalone simulator (snapshot)</a></center><dialog></dialog>
 <script src=lucide.js></script><script src=data.js></script><script src=seasons.js></script><script src=league.js></script><script src=app.js></script></html>

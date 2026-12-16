@@ -38,3 +38,11 @@ Player grades use the bundled opponent-adjusted ESPN game-log model in `ratings.
 The depth chart supplies starters. Automatic lineups prioritize position fit and overall rating. Each of up to five rated reserves contributes 6%, with the rated starters sharing the balance. At least one rated starter, five rated rotation players and 300 estimated minutes are required. National ranks count strictly higher whole-number scores in the same season. Planned minutes do not affect ratings. Old roster-only saves use automatic starters for recomputed estimates.
 
 Portal candidates are hypothetical. Depth targets are four guards, four forwards and two centers. Skill targets require three games and 12 MPG. Look for two players at 3 APG, two at 5 RPG, one at 1 BPG, three at 10 PPG and three at 36% from three. Shooting volume is unavailable, so the percentage flag is preliminary. These December 14, 2026 estimates omit future recruits and role changes.
+
+## Scouting and lineup tools
+
+The original automatic lineup rankings are frozen before the final OVR adjustment. For a ranked program, the penalty is the nearest integer to the product of two terms: the portion of OVR above 85 capped at four, and (rank − 75) / 200 clamped to 0–1. Potential follows the same adjustment. This is a simulation preference. Transfers and roster edits cannot change the player's source rank.
+
+Transfer likelihood is a playing-time scenario only. At least five games and positive minutes are required. Roles below 12 MPG are labeled Higher, 12 to under 25 Medium, and 25+ Low. No offer values, personal intentions or verified portal entries are inferred.
+
+In Transfer Portal, create a recruiting board and use stars to save prospects. Boards belong to the selected school in this browser. Select Compare player for one prospect and Compare now for another, or choose players from their profiles. In Depth Chart, drag a bench player onto the court or tap two cards. The projected five share the existing depth chart and show summed historical player averages.

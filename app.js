@@ -279,6 +279,7 @@ function render() {
       ? `<section class="team-summary"><h2>Roster totals</h2>${totalStrip(r)}<small>Sum of 2026–27 player averages · ${r.filter(id => Number(P[id][8]) > 0).length} of ${r.length} players with stats</small></section><div class=grid>${cards.map(([a, b, c, d, e]) => `<div class=card><span class=tile style="--bg:${d};--fg:${e}">${icon(c)}</span><div><small>${a}</small><div class=number>${b}</div></div></div>`).join("")}</div>${sim ? `<div class="row wrap sections"><button onclick="reset()">Reset season</button><button onclick="departed()">Departures</button><button onclick="editRotation()">Starting five (${starters().length}/5)</button><button class=push onclick="snapshot()">${icon("save")} Save roster</button></div>` : ""}`
       : "") +
     (page == 0 || page == 2 ? `<div id=plan>${plan()}</div>` : "") +
+    (comparisonPick ? `<div class="compare-pick">Comparing ${P[comparisonPick][1]} · Open another profile and choose Compare now. ${compareButton(comparisonPick)}</div>` : "") +
     (page == 4
       ? chart()
       : page == 3
@@ -314,8 +315,9 @@ function value(i, k) {
   return a[k];
 }
 function portalTools() {
-  return `<div class="needs"><button aria-pressed="${fitsOnly}" onclick="fitsOnly=!fitsOnly;render()">Fits only</button>
+  return `<div class="needs">${boardButton()}<button aria-pressed="${fitsOnly}" onclick="fitsOnly=!fitsOnly;render()">Fits only</button>
     <span>${assess().filter(n => n.gap).map(n => n.name).join(' · ') || 'No clear gaps detected'}</span>
+    <small>Simulated transfer likelihood uses playing time only. 25+ MPG is low, under 12 is higher, otherwise medium. At least five games required. Player intentions are unknown.</small>
     <small>Skill fits require 3+ games and 12+ MPG. Shooting volume is unavailable. Position needs use listed positions. Signed players stay visible.</small></div>`
 }
 function available(i) {
@@ -385,7 +387,7 @@ function rows() {
           .slice(0, limit)
           .map(
             (i) =>
-              `<tr onclick="profile('${i}')">${c.map((k) => `<td data-col="${k}" class="${sort == k ? "sorted" : ""}">${k == 1 ? `<button class="bare player" onclick="event.stopPropagation();profile('${i}')">${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></button>${fit(i) ? `<small class="fit">${fit(i)}</small>` : ""}` : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button ${page===2 && s.roster.includes(i) ? "disabled" : ""} style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? page===2 ? "On roster" : "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
+              `<tr onclick="profile('${i}')">${c.map((k) => `<td data-col="${k}" class="${sort == k ? "sorted" : ""}">${k == 1 ? `<button class="bare player" onclick="event.stopPropagation();profile('${i}')">${face(i)}${P[i][1]} <span class=jersey>${P[i][2] ? "#" + P[i][2] : ""}</span></button>${page===2 ? `<div class="signal">${star(i,'row')}<small>${s.roster.includes(i) ? 'On roster' : transferSignal(i)+' transfer likelihood'}</small></div>` : ''}${fit(i) ? `<small class="fit">${fit(i)}</small>` : ""}` : k == 19 ? badge(i) : k == 3 ? `<span class="pos ${P[i][3]}">${P[i][3] || "—"}</span>` : (value(i, k) ?? "—")}</td>`).join("")}<td>${s.sim ? `<button ${page===2 && s.roster.includes(i) ? "disabled" : ""} style="padding:7px" onclick="event.stopPropagation();toggle('${i}')">${s.roster.includes(i) ? page===2 ? "On roster" : "Drop" : "+ Add"}</button>` : icon("chevron-right")}</td></tr>`,
           )
           .join(
             "",
@@ -406,7 +408,7 @@ function help() {
 function profile(i) {
   pop(
     P[i][1],
-    `<p>${T[P[i][0]][0]} • 2026–27</p>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button ${page===2 && s.roster.includes(i) ? "disabled" : ""} class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? page===2 ? "On roster" : "Drop player" : "Add to roster"}</button>` : ""}`,
+    `<p>${T[P[i][0]][0]} • 2026–27</p><div class="row wrap">${star(i,'profile')}${boardButton()}${compareButton(i)}</div>${ratings(i)}<div class=stats>${cols.map((c, k) => (k < 2 ? "" : `<div><small>${c}</small>${P[i][k] ?? "—"}</div>`)).join("")}</div>${s.sim ? `<button ${page===2 && s.roster.includes(i) ? "disabled" : ""} class=primary onclick="toggle('${i}')">${s.roster.includes(i) ? page===2 ? "On roster" : "Drop player" : "Add to roster"}</button>` : ""}`,
   );
 }
 function simulate() {
@@ -670,9 +672,10 @@ function ratings(i) {
   return r
     ? `<div class=metrics>${["Overall", "Offense", "Defense", "Potential"].map((n, k) => `<div>${n}<strong>${Object.values(r)[k]}</strong></div>`).join("")}</div>
  <p>Based on ${gameRatings[i][3]} games · Opponent strength ${gameRatings[i][4]>0?"+":""}${gameRatings[i][4]} pts vs. D-I average${gameRatings[i][3]<7?" · Small sample":""}</p>
+ <p>Original program rank before adjustment: ${sourceRanks[P[i][0]].rank ?? "Unranked"} · Overall adjustment: ${r.ovr - temper(gameRatings[i][0], Number(P[i][9]) * gameRatings[i][3])}</p>
  <details><summary>How ratings work</summary>
  <p>PortalGM uses 30% production, 25% opponent strength, 15% true shooting, 15% defensive stats, 10% production per 40 minutes and 5% consistency. Stronger opponents get more weight. Opponent strength estimates scoring margin against an average team using results against other schools and game location.</p>
- <p>Grades are further pulled toward 72 with 60 prior minutes. Sample minutes use matched games × snapshot MPG. Overall, offense and defense are graded separately on a 60–99 national curve. Defense uses steals, blocks and defensive rebounds as proxies. Potential adds up to seven points by class.</p></details>`
+ <p>Overall grades above 85 can lose up to four points as original program rank moves from 75 to 275. A transfer keeps the same grade. Grades are further pulled toward 72 with 60 prior minutes. Sample minutes use matched games × snapshot MPG. Overall, offense and defense are graded separately on a 60–99 national curve. Defense uses steals, blocks and defensive rebounds as proxies. Potential adds up to seven points by class.</p></details>`
     : "<p>Unrated • No matched playing time in the snapshot.</p>";
 }
 let criteria = {},
@@ -690,6 +693,7 @@ function advancedFilters() {
    .sort()
    .map((n) => `<option>${n}</option>`)
    .join("")}</select></label>
+ <label>Transfer likelihood<select name="likelihood"><option value="">Any</option><option>Higher</option><option>Medium</option><option>Low</option><option>Unknown</option></select></label>
  <label>Years left¹<select name=years><option value="">Any</option><option value=1>1 year</option><option value=2>2 years</option><option value=3>3 years</option></select></label>
  <label>Min height<select name=height><option value="">Any</option>${Array.from({ length: 27 }, (_, k) => `<option value=${k + 64}>${Math.floor((k + 64) / 12)}′ ${(k + 64) % 12}″</option>`).join("")}</select></label>
  ${[19, 10, 11, 12, 18, 16, 17, 9, 8, 13, 14].map((k) => `<label>Min ${cols[k] || "OVR"}<input name="${k}" type=number min=0 step=any placeholder="Any"></label>`).join("")}
@@ -705,6 +709,7 @@ function applyFilter(el) {
 }
 function matches(i) {
   return Object.entries(criteria).every(([key, v]) => {
+    if (key === "likelihood") return transferSignal(i) === v
     if (key == "conf") return T[P[i][0]][1] == v;
     if (key == "years") return { FR: 3, SO: 2, JR: 1 }[P[i][4]] == v;
     return Number(key == "height" ? height(i) : value(i, +key)) >= Number(v);
@@ -793,6 +798,7 @@ function chart() {
   syncDepth();
   return `<section class=depth><div class="row wrap"><h2>Depth Chart</h2><b id=budget aria-live=polite>${budget()}</b><button class=push onclick="allocate();render()">Auto minutes</button><button onclick="picked=null;delete s.depth;s.starters=[];render()">Auto lineup</button></div>
  <p>${picked === null ? "Drag a player or tap two slots to swap. Minutes stay with occupied slots." : "Moving " + P[s.depth.slots[picked]][1] + " · Choose a destination or tap again to cancel."} Reduce minutes before adding more. Changes save automatically.</p>
+ ${lineupCourt()}
  <div class=board><div class=head><b>POS</b><b>STARTER</b><b>BACKUP</b><b>THIRD</b></div>
  ${positions.map((pos, j) => `<div class=lane><strong>${pos}</strong>${[0, 5, 10].map((n) => slot(n + j)).join("")}</div>`).join("")}</div>
  ${
@@ -933,6 +939,158 @@ function recommend(index) {
  }</div>`,
   );
 }
+
+// Freeze team context before applying any adjustments or simulated moves.
+const sourceRanks = standings(originals)
+for (const [id, grade] of Object.entries(scores)) {
+  const rank = sourceRanks[P[id][0]].rank
+  const context = rank ? Math.min(1, Math.max(0, (rank - 75) / 200)) : 0
+  const adjustment = Math.round(context * Math.min(4, Math.max(0, grade.ovr - 85)))
+  grade.ovr -= adjustment
+  grade.potential -= adjustment
+}
+
+function transferSignal(id) {
+  const games = Number(P[id][8])
+  const minutes = Number(P[id][9])
+  if (!(games >= 5 && minutes > 0)) return 'Unknown'
+  if (minutes >= 25) return 'Low'
+  return minutes < 12 ? 'Higher' : 'Medium'
+}
+
+function boards() {
+  if (!Array.isArray(s.boards) || !s.boards.length) s.boards = [{name:'Favorites', players:[]}]
+  return s.boards
+}
+
+function activeBoard() {
+  return boards()[s.boardIndex || 0] || boards()[0]
+}
+
+function boardSelect() {
+  return `<select aria-label="Recruiting board" onchange="s.boardIndex=Number(this.value);render();showBoard()">
+    ${boards().map((board,index) => `<option value="${index}" ${board===activeBoard()?'selected':''}>${escapeName(board.name)} (${board.players.length})</option>`).join('')}
+  </select>`
+}
+
+function escapeName(name) {
+  return name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+}
+
+function createBoard(event) {
+  event.preventDefault()
+  const name = event.target.elements.boardName.value.trim()
+  if (!name) return
+  let index = boards().findIndex(board => board.name.toLowerCase() === name.toLowerCase())
+  if (index < 0) index = boards().push({name, players:[]}) - 1
+  s.boardIndex = index
+  render()
+  showBoard()
+}
+
+function favorite(id, origin) {
+  const players = activeBoard().players
+  const index = players.indexOf(id)
+  if (index >= 0) players.splice(index,1)
+  else players.push(id)
+  save()
+  if (page < 3) rows()
+  if (origin === 'profile') profile(id)
+  if (origin === 'board') showBoard()
+}
+
+function star(id, origin) {
+  const saved = activeBoard().players.includes(id)
+  return `<button class="star" aria-label="${saved?'Remove':'Favorite'} ${P[id][1]}" aria-pressed="${saved}" onclick="event.stopPropagation();favorite('${id}','${origin}')">${saved?'★':'☆'}</button>`
+}
+
+function boardButton() {
+  return `<button class="board-link" onclick="showBoard()">★ Recruiting boards · ${escapeName(activeBoard().name)}</button>`
+}
+
+function showBoard() {
+  const players = activeBoard().players.filter(id => P[id])
+  pop('Recruiting boards', `<p>${T[team][0]} · Saved on this browser</p>
+    <div class="board-tools">${boardSelect()}
+    <form onsubmit="createBoard(event)"><input name="boardName" aria-label="Board name" placeholder="New board name" maxlength="40" required><button>Create</button></form></div>
+    <p>Stars save players to the selected board. Choose Compare on two players to see their charts.</p>
+    <div class="list">${players.map(id => `<div class="prospect-row">${star(id,'board')}
+      <button class="bare" onclick="profile('${id}')">${P[id][1]} · ${scores[id]?.ovr ?? '—'}</button>${compareButton(id)}</div>`).join('') || '<p>Star a player in the portal or on a player profile to get started.</p>'}</div>`)
+}
+
+let comparisonPick = null
+function compareButton(id) {
+  return `<button onclick="comparePlayer('${id}')">${comparisonPick===id?'Cancel pick':comparisonPick?'Compare now':'Compare player'}</button>`
+}
+
+function comparePlayer(id) {
+  if (!comparisonPick || comparisonPick === id) {
+    comparisonPick = comparisonPick ? null : id
+    const onBoard = !!modal.querySelector('.board-tools')
+    if (page < 3) render()
+    if (onBoard) showBoard()
+    else modal.close()
+    return
+  }
+  const pair = [comparisonPick,id]
+  comparisonPick = null
+  if (page < 3) render()
+  const metrics = [['Overall','ovr'],['Offense','off'],['Defense','def'],['MPG',9],['PPG',10],['RPG',11],['APG',12],['SPG',13],['BPG',14],['TO',15],['FG%',16],['3P%',18],['FT%',17]]
+  const chartRows = metrics.map(([label,key]) => {
+    const values = pair.map(player => typeof key === 'string' ? scores[player]?.[key] : P[player][key])
+    const max = Math.max(1,...values.map(v => Number(v) || 0))
+    const cells = values.map(value => `<td>${value ?? '—'}<span class="track"><span style="width:${100 * (Number(value)||0) / max}%"></span></span></td>`)
+    return `<tr>${cells[0]}<th>${label}</th>${cells[1]}</tr>`
+  }).join('')
+  const heading = player => `<th>${P[player][1]}<small>${T[P[player][0]][3]} · ${P[player][8] ?? '—'} GP</small></th>`
+  pop('Player comparison', `<p>2026–27 · Model grades and player averages. Each row scales to its larger value.</p>
+    <table class="matchup player-chart"><thead><tr>${heading(pair[0])}<th>Stat</th>${heading(pair[1])}</tr></thead><tbody>${chartRows}</tbody></table>${boardButton()}`)
+}
+
+function courtPlayer(index) {
+  const id = s.depth.slots[index]
+  return `<button class="court-player ${picked === index?'selected':''}" data-slot="${index}" onclick="pick(${index})"
+    draggable="${!!id}" ondragstart="event.dataTransfer.setData('application/slot','${index}')"
+    ondragover="event.preventDefault()" ondrop="event.preventDefault();swap(Number(event.dataTransfer.getData('application/slot')||-1),${index})">
+    <small>${index < 5 ? positions[index] : 'Bench'} · ${scores[id]?.ovr ?? '—'}</small>
+    ${id ? face(id) + P[id][1] : 'Open slot'}</button>`
+}
+
+function lineupCourt() {
+  const five = s.depth.slots.slice(0,5).filter(Boolean)
+  const count = five.filter(id => +P[id][8] > 0).length
+  return `<div class="court-layout"><div class="floor"><div class="paint"></div>
+    ${positions.map((_,index) => courtPlayer(index)).join('')}</div>
+    <div class="court-side"><h3>On court · ${five.length}/5</h3>
+      ${totalStrip(five)}<small>Sum of player averages · ${count} with stats</small>
+      <h3>Bench</h3><div class="subs">${s.depth.slots.map((id,index) => id && index>=5 ? courtPlayer(index) : '').join('') || 'No reserves'}</div>
+    </div></div>`
+}
+
+// Touch users can drag within the court or tap a reserve and a destination.
+main.addEventListener('pointerdown', event => {
+  const source = event.target.closest('.court-player')
+  if (event.pointerType !== 'touch' || !source || !s.depth.slots[source.dataset.slot]) return
+  source.setPointerCapture(event.pointerId)
+  let target
+  function move(e) {
+    target?.classList.remove('target')
+    target = document.elementFromPoint(e.clientX,e.clientY)?.closest('.court-player')
+    target?.classList.add('target')
+  }
+  function finish(e) {
+    source.removeEventListener('pointermove',move)
+    source.removeEventListener('pointerup',finish)
+    source.removeEventListener('pointercancel',finish)
+    target?.classList.remove('target')
+    if (e.type === 'pointerup' && target && target !== source) {
+      swap(Number(source.dataset.slot), Number(target.dataset.slot))
+    }
+  }
+  source.addEventListener('pointermove',move)
+  source.addEventListener('pointerup',finish)
+  source.addEventListener('pointercancel',finish)
+})
 
 initializeLeague()
 go(0)

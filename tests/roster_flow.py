@@ -226,6 +226,60 @@ def check_league(browser, url, width):
     page.close()
 
 
+
+def check_scouting(browser, url, width):
+    page = browser.new_page(viewport={"width": width, "height": 850}, has_touch=width < 600)
+    page.set_default_timeout(6000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url)
+    page.get_by_role("button", name="Depth Chart", exact=True).click()
+    court = page.locator(".floor")
+    expect(court.locator("button")).to_have_count(5)
+    assert court.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+    first = page.evaluate("s.depth.slots[5]")
+    reserve = page.locator('.subs [data-slot="5"]')
+    starter = court.locator('[data-slot="0"]')
+    if width < 600:
+        reserve.tap()
+        starter.tap()
+    else:
+        reserve.drag_to(starter)
+    assert page.evaluate("s.depth.slots[0]") == first
+    assert page.locator(".court-side .totals b").first.inner_text() == page.evaluate(
+        "rosterTotal(s.depth.slots.slice(0,5),10).toFixed(1)")
+    page.get_by_role("button", name="Transfer Portal", exact=True).click()
+    page.locator(".board-link").click()
+    page.get_by_label("Board name").fill("Top guards")
+    page.get_by_role("button", name="Create", exact=True).click()
+    page.get_by_role("button", name="Close").click()
+    page.get_by_role("combobox", name="Transfer likelihood").select_option("Low")
+    assert page.evaluate("""Object.keys(scores).some(id =>
+        sourceRanks[P[id][0]].rank > 75 && scores[id].ovr < temper(gameRatings[id][0], P[id][9]*gameRatings[id][3]))""")
+    for player in ("Quentin Coleman", "Tyler Tanner"):
+        page.get_by_role("textbox").fill(player)
+        expect(page.locator(".signal")).to_contain_text("Low transfer likelihood")
+        page.get_by_role("button", name="Favorite " + player).click()
+    page.reload()
+    page.get_by_role("button", name="Transfer Portal", exact=True).click()
+    page.locator(".board-link").click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog.locator(".prospect-row")).to_have_count(2)
+    dialog.get_by_role("button", name="Compare player", exact=True).first.click()
+    dialog.get_by_role("button", name="Compare now", exact=True).click()
+    expect(dialog.locator(".player-chart tbody tr")).to_have_count(13)
+    expect(dialog).to_contain_text("Quentin Coleman")
+    expect(dialog).to_contain_text("Tyler Tanner")
+    assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+    dialog.locator(".board-link").click()
+    dialog.get_by_role("button", name="Remove Tyler Tanner").click()
+    expect(dialog.locator(".prospect-row")).to_have_count(1)
+    dialog.get_by_label("Recruiting board").select_option("0")
+    expect(dialog.locator(".prospect-row")).to_have_count(0)
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root)) as server:
@@ -233,6 +287,7 @@ if __name__ == "__main__":
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
             for width in (375, 1280):
+                check_scouting(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 check_league(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 print(f"Passed roster flow at {width}px")
