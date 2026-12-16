@@ -300,7 +300,7 @@ function render() {
     if (page === 2) {
       $('select[aria-label="School"]').value = school
       for (const field of document.querySelectorAll('.filters [name]')) field.value = criteria[field.name] ?? ''
-      $('#active').textContent = Object.keys(criteria).length || ''
+      $('#active').textContent = Object.keys(criteria).filter(key => key !== 'likelihood').length || ''
     }
     rows()
   }
@@ -314,9 +314,27 @@ function value(i, k) {
   if (k == 4 && s.sim) return { FR: "SO", SO: "JR", JR: "SR", SR: "SR" }[a[k]];
   return a[k];
 }
+function selectLikelihood(button) {
+  if (button.value) criteria.likelihood = button.value
+  else delete criteria.likelihood
+  for (const option of button.parentElement.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', option === button)
+  }
+  limit = 60
+  rows()
+}
+
 function portalTools() {
+  const likelihood = ['All', 'Higher', 'Medium', 'Low', 'Unknown'].map(label => {
+    const value = label === 'All' ? '' : label
+    return `<button value="${value}" aria-pressed="${value === (criteria.likelihood || '')}" onclick="selectLikelihood(this)">${label}</button>`
+  }).join('')
+
   return `<div class="needs">${boardButton()}<button aria-pressed="${fitsOnly}" onclick="fitsOnly=!fitsOnly;render()">Fits only</button>
     <span>${assess().filter(n => n.gap).map(n => n.name).join(' · ') || 'No clear gaps detected'}</span>
+    <div class="likelihood" role="group" aria-label="Transfer likelihood">
+      <b>Transfer likelihood</b>${likelihood}
+    </div>
     <small>Simulated transfer likelihood uses playing time only. 25+ MPG is low, under 12 is higher, otherwise medium. At least five games required. Player intentions are unknown.</small>
     <small>Skill fits require 3+ games and 12+ MPG. Shooting volume is unavailable. Position needs use listed positions. Signed players stay visible.</small></div>`
 }
@@ -693,7 +711,6 @@ function advancedFilters() {
    .sort()
    .map((n) => `<option>${n}</option>`)
    .join("")}</select></label>
- <label>Transfer likelihood<select name="likelihood"><option value="">Any</option><option>Higher</option><option>Medium</option><option>Low</option><option>Unknown</option></select></label>
  <label>Years left¹<select name=years><option value="">Any</option><option value=1>1 year</option><option value=2>2 years</option><option value=3>3 years</option></select></label>
  <label>Min height<select name=height><option value="">Any</option>${Array.from({ length: 27 }, (_, k) => `<option value=${k + 64}>${Math.floor((k + 64) / 12)}′ ${(k + 64) % 12}″</option>`).join("")}</select></label>
  ${[19, 10, 11, 12, 18, 16, 17, 9, 8, 13, 14].map((k) => `<label>Min ${cols[k] || "OVR"}<input name="${k}" type=number min=0 step=any placeholder="Any"></label>`).join("")}
@@ -702,7 +719,7 @@ function advancedFilters() {
 function applyFilter(el) {
   if (el.value === "") delete criteria[el.name];
   else criteria[el.name] = el.value;
-  const count = Object.keys(criteria).length;
+  const count = Object.keys(criteria).filter(key => key !== 'likelihood').length;
   $("#active").textContent = count ? " · " + count : "";
   limit = 60;
   rows();
