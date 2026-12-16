@@ -276,7 +276,7 @@ function render() {
       ? ""
       : `<div class=hero style="--team:#${team == "150" ? "1348ab" : t[2]}"><img class="mascot ${mascots[team] ? "alternate" : ""}" alt="" src="${mascots[team] || "img/" + team + ".png"}">${logo(team)}<div><div class=eyebrow>${sim ? "Simulated roster" : "My team"}</div><div class=row><h1>${t[0]}</h1><button class=bare aria-label="Switch team" onclick="go(1)">${icon("chevron-down")}</button></div><div style="margin-top:8px"><small>${t[1]} &nbsp; • &nbsp; NCAA Division I &nbsp; • &nbsp; ${sim ? "2027–28" : "2026–27"}</small></div></div><button class="primary push" onclick="${!sim ? "simulate()" : page == 2 ? "go(0)" : "go(2)"}">${icon(!sim ? "fast-forward" : page == 2 ? "users" : "user-plus")} ${!sim ? "Sim to Next Year" : page == 2 ? "View Roster" : "Add Players"}</button></div>`) +
     (page == 0
-      ? `<section class="team-summary"><h2>Roster totals</h2>${totalStrip(r)}<small>Sum of 2026–27 player averages · ${r.filter(id => Number(P[id][8]) > 0).length} of ${r.length} players with stats</small></section><div class=grid>${cards.map(([a, b, c, d, e]) => `<div class=card><span class=tile style="--bg:${d};--fg:${e}">${icon(c)}</span><div><small>${a}</small><div class=number>${b}</div></div></div>`).join("")}</div>${sim ? `<div class="row wrap sections"><button onclick="reset()">Reset season</button><button onclick="departed()">Departures</button><button onclick="editRotation()">Starting five (${starters().length}/5)</button><button class=push onclick="snapshot()">${icon("save")} Save roster</button></div>` : ""}`
+      ? `<section class="team-summary"><h2>Team stats · Roster totals</h2>${totalStrip(r)}<small>Sum of 2026–27 player averages · ${r.filter(id => Number(P[id][8]) > 0).length} of ${r.length} players with stats</small></section><div class=grid>${cards.map(([a, b, c, d, e]) => `<div class=card><span class=tile style="--bg:${d};--fg:${e}">${icon(c)}</span><div><small>${a}</small><div class=number>${b}</div></div></div>`).join("")}</div>${sim ? `<div class="row wrap sections"><button onclick="reset()">Reset season</button><button onclick="departed()">Departures</button><button onclick="editRotation()">Starting five (${starters().length}/5)</button><button class=push onclick="snapshot()">${icon("save")} Save roster</button></div>` : ""}`
       : "") +
     (page == 0 || page == 2 ? `<div id=plan>${plan()}</div>` : "") +
     (comparisonPick ? `<div class="compare-pick">Comparing ${P[comparisonPick][1]} · Open another profile and choose Compare now. ${compareButton(comparisonPick)}</div>` : "") +
@@ -391,7 +391,11 @@ function rows() {
           )
           .join(
             "",
-          )}</tbody></table></div>${arr.length > limit ? '<button style="margin:15px auto" onclick="limit+=60;rows()">Show more</button>' : ""}`;
+          )}</tbody></table></div>${page === 0 ? `<div class="roster-footer">
+            <h3>Full roster totals</h3>
+            ${totalStrip(s.roster, true)}
+            <small>Sum of player averages per game · Includes all ${s.roster.length} roster spots, even when filtered. Missing stats are excluded.</small>
+          </div>` : ""}${arr.length > limit ? '<button style="margin:15px auto" onclick="limit+=60;rows()">Show more</button>' : ""}`;
   icons();
 }
 function pop(title, body) {
@@ -474,10 +478,10 @@ const comparisonStats = [
   ['Steals', 13], ['Blocks', 14], ['Turnovers', 15]
 ]
 
-function totalStrip(roster) {
+function totalStrip(roster, fullNames = false) {
   const cells = comparisonStats.map(([name, column]) => {
     const value = rosterTotal(roster, column)?.toFixed(1) ?? '—'
-    return `<span title="${name} per game"><small>${column === 15 ? 'TOPG' : cols[column]}</small><b>${value}</b></span>`
+    return `<span title="${name} per game"><small>${fullNames ? name : column === 15 ? 'TOPG' : cols[column]}</small><b>${value}</b></span>`
   })
   return `<div class="totals">${cells.join('')}</div>`
 }
