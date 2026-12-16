@@ -154,7 +154,7 @@ def check_league(browser, url, width):
     expect(totals).to_have_count(6)
     assert totals.all_text_contents() == page.evaluate("""[10,11,12,13,14,15].map(k =>
         s.roster.reduce((sum,id) => sum + Number(P[id][k] || 0),0).toFixed(1))""")
-    expect(page.locator("#plan")).to_contain_text("#30 of 365")
+    expect(page.locator("#plan")).to_contain_text("#25 of 365")
     click("Depth Chart")
     first = page.evaluate("s.depth.slots[0]")
     slots = page.locator(".slot button")
@@ -167,7 +167,7 @@ def check_league(browser, url, width):
     click("Advance season")
     assert page.evaluate("""schools.every(id => db[id].sim &&
       JSON.stringify(db[id].roster) === JSON.stringify(originals[id].filter(key => P[key][4] !== 'SR')))""")
-    expect(page.locator("#plan")).to_contain_text("#60 of 364")
+    expect(page.locator("#plan")).to_contain_text("#42 of 364")
     assert page.evaluate("""standings({...originals, [team]:s.roster})[team].rank !== league[team].rank""")
     choose("Duke Blue")
     page.reload()
@@ -254,8 +254,12 @@ def check_scouting(browser, url, width):
     page.get_by_role("button", name="Create", exact=True).click()
     page.get_by_role("button", name="Close").click()
     page.get_by_role("combobox", name="Transfer likelihood").select_option("Low")
-    assert page.evaluate("""Object.keys(scores).some(id =>
-        sourceRanks[P[id][0]].rank > 75 && scores[id].ovr < temper(gameRatings[id][0], P[id][9]*gameRatings[id][3]))""")
+    assert page.evaluate("""contextAdjustment(82,81,28,10) === 2 &&
+        contextAdjustment(82,81,10,10) === 0 &&
+        contextAdjustment(89,81,28,10) === 0 &&
+        contextAdjustment(82,75,28,10) === 0 &&
+        contextAdjustment(92,75,28,10) === -2 &&
+        Object.keys(scores).some(id => conferenceStrength.get(T[P[id][0]][1]) < 77 && scores[id].ovr >= 90)""")
     for player in ("Quentin Coleman", "Tyler Tanner"):
         page.get_by_role("textbox").fill(player)
         expect(page.locator(".signal")).to_contain_text("Low transfer likelihood")

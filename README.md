@@ -41,7 +41,7 @@ Portal candidates are hypothetical. Depth targets are four guards, four forwards
 
 ## Scouting and lineup tools
 
-The original automatic lineup rankings are frozen before the final OVR adjustment. For a ranked program, the penalty is the nearest integer to the product of two terms: the portion of OVR above 85 capped at four, and (rank − 75) / 200 clamped to 0–1. Potential follows the same adjustment. This is a simulation preference. Transfers and roster edits cannot change the player's source rank.
+Conference strength is the mean original automatic team grade before context adjustments. The difference from 78 is capped at ±2. Positive adjustments scale from zero at 12 MPG to full at 25 MPG, scale with matched games up to seven, and fade between 85 and 89 OVR. Negative adjustments scale from zero at 85 to full at 89. Round the magnitude to the nearest whole point. The original conference stays fixed after transfers. The thresholds are modeling choices. No school has a rating ceiling below 90.
 
 Transfer likelihood is a playing-time scenario only. At least five games and positive minutes are required. Roles below 12 MPG are labeled Higher, 12 to under 25 Medium, and 25+ Low. No offer values, personal intentions or verified portal entries are inferred.
 
