@@ -660,8 +660,7 @@ for (const [id, [ovr, off, def]] of Object.entries(gameRatings)) {
  const minutes = Number(P[id][9]) * gameRatings[id][3]
  if (!(minutes > 0)) continue
 
- const growth = { FR: 7, SO: 5, JR: 3, SR: 0 }[P[id][4]] || 0;
- scores[id]={ovr:temper(ovr, minutes),off:temper(off, minutes),def:temper(def, minutes),potential:Math.min(99,temper(ovr, minutes)+growth)};
+ scores[id] = {ovr:temper(ovr, minutes), off:temper(off, minutes), def:temper(def, minutes)}
 }
 function badge(i) {
   let v = scores[i]?.ovr;
@@ -672,10 +671,10 @@ function ratings(i) {
   return r
     ? `<div class=metrics>${["Overall", "Offense", "Defense", "Potential"].map((n, k) => `<div>${n}<strong>${Object.values(r)[k]}</strong></div>`).join("")}</div>
  <p>Based on ${gameRatings[i][3]} games · Opponent strength ${gameRatings[i][4]>0?"+":""}${gameRatings[i][4]} pts vs. D-I average${gameRatings[i][3]<7?" · Small sample":""}</p>
- <p>Original program rank before adjustment: ${sourceRanks[P[i][0]].rank ?? "Unranked"} · Overall adjustment: ${r.ovr - temper(gameRatings[i][0], Number(P[i][9]) * gameRatings[i][3])}</p>
+ <p>${T[P[i][0]][1]} average before adjustment: ${conferenceStrength.get(T[P[i][0]][1])?.toFixed(1) ?? "—"} · Overall adjustment: ${r.ovr - temper(gameRatings[i][0], Number(P[i][9]) * gameRatings[i][3])}</p>
  <details><summary>How ratings work</summary>
  <p>PortalGM uses 30% production, 25% opponent strength, 15% true shooting, 15% defensive stats, 10% production per 40 minutes and 5% consistency. Stronger opponents get more weight. Opponent strength estimates scoring margin against an average team using results against other schools and game location.</p>
- <p>Overall grades above 85 can lose up to four points as original program rank moves from 75 to 275. A transfer keeps the same grade. Grades are further pulled toward 72 with 60 prior minutes. Sample minutes use matched games × snapshot MPG. Overall, offense and defense are graded separately on a 60–99 national curve. Defense uses steals, blocks and defensive rebounds as proxies. Potential adds up to seven points by class.</p></details>`
+ <p>Conference context is worth up to two points. Larger roles in stronger conferences earn a bonus that fades to zero by 89. In weaker conferences only grades above 85 can lose points. A transfer keeps the same grade. Grades are further pulled toward 72 with 60 prior minutes. Sample minutes use matched games × snapshot MPG. Overall, offense and defense are graded separately on a 60–99 national curve. Defense uses steals, blocks and defensive rebounds as proxies. Potential adds up to seven points by class.</p></details>`
     : "<p>Unrated • No matched playing time in the snapshot.</p>";
 }
 let criteria = {},
@@ -942,12 +941,29 @@ function recommend(index) {
 
 // Freeze team context before applying any adjustments or simulated moves.
 const sourceRanks = standings(originals)
+const conferenceStrength = new Map()
+for (const conference of new Set(schools.map(id => T[id][1]))) {
+  const values = schools.filter(id => T[id][1] === conference)
+    .map(id => sourceRanks[id].score).filter(value => value !== null)
+  if (values.length) conferenceStrength.set(conference, values.reduce((sum,n) => sum+n, 0) / values.length)
+}
+
+function contextAdjustment(ovr, strength, mpg, games) {
+  if (strength == null) return 0
+  const role = Math.min(1, Math.max(0, (mpg - 12) / 13)) * Math.min(1, games / 7)
+  const edge = Math.min(2, Math.max(-2, strength - 78))
+  // Ease the starter bonus out before 90. Only elite grades face a deduction.
+  const scale = edge > 0 ? Math.min(1, Math.max(0, (89 - ovr) / 4)) * role
+                         : Math.min(1, Math.max(0, (ovr - 85) / 4))
+  return Math.sign(edge) * Math.round(Math.abs(edge) * scale)
+}
+
 for (const [id, grade] of Object.entries(scores)) {
-  const rank = sourceRanks[P[id][0]].rank
-  const context = rank ? Math.min(1, Math.max(0, (rank - 75) / 200)) : 0
-  const adjustment = Math.round(context * Math.min(4, Math.max(0, grade.ovr - 85)))
-  grade.ovr -= adjustment
-  grade.potential -= adjustment
+  const strength = conferenceStrength.get(T[P[id][0]][1])
+  const adjustment = contextAdjustment(grade.ovr, strength, Number(P[id][9]), gameRatings[id][3])
+  grade.ovr += adjustment
+  const growth = { FR: 7, SO: 5, JR: 3, SR: 0 }[P[id][4]] || 0
+  grade.potential = Math.min(99, grade.ovr + growth)
 }
 
 function transferSignal(id) {

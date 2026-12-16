@@ -107,7 +107,7 @@ function modelPanel(compare = false) {
 }
 
 function explainStrength() {
-  pop('Team strength estimates', `<p>Player grades use opponent-adjusted game logs. Production 30%, schedule 25%, true shooting 15%, defensive stats 15%, production per 40 minutes 10%, consistency 5%. Short samples are shrunk toward 72 using 60 prior minutes. Original program ranks below the top 75 can reduce overall grades above 85 by up to four points. Player profiles show the adjustment.</p>
+  pop('Team strength estimates', `<p>Player grades use opponent-adjusted game logs. Production 30%, schedule 25%, true shooting 15%, defensive stats 15%, production per 40 minutes 10%, consistency 5%. Short samples are shrunk toward 72 using 60 prior minutes. Conference strength can add up to two overall points for substantial roles or subtract up to two from grades above 85. The bonus fades out by 89. Player profiles show the adjustment.</p>
   <p>The depth chart sets starters. Each rated reserve in the best five contributes 6% of the grade. Rated starters share the rest. Planned minutes are for rotation planning only. At least five rated players and 300 estimated minutes are required. Missing grades are excluded.</p>
   <p>All ${schools.length} programs advance together. National rank compares rounded overall scores in the same season, with tied ranks shared. No incoming recruits are assumed. These are early-season estimates from December 14, 2026.</p><button onclick="go(4)">Edit depth chart</button>`)
 }
