@@ -27,6 +27,104 @@
 .team-grade{display:inline-block;text-align:center;min-width:2.4em;padding:4px 7px;border-radius:7px;font-variant-numeric:tabular-nums;line-height:1.18}
 td .team-grade{font-size:14px;min-width:44px;padding:6px 9px}
 @media(max-width:480px){.grades .team-grade{padding:4px 5px;min-width:2em}.grades span{display:block;margin-top:3px}}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 22px 20px}.changes>div{background:#f4f6f9;padding:14px;border-radius:8px}.changes p{line-height:1.5;margin:6px 0}.player-table button:disabled{color:#53617a;cursor:default}
+.player-table .player{text-align:left;color:inherit;font-weight:650}
+:focus-visible{outline:3px solid #2977d0;outline-offset:-2px}
+@media(max-width:740px){
+  .player-table.compact [data-col]{display:none}
+  .player-table.compact [data-col="1"],.player-table.compact [data-col="10"]{display:table-cell}
+  .compact .player{white-space:normal;min-height:44px}
+  .compact td:last-child,.compact th:last-child{padding:4px 8px}
+  .compact td:last-child button{min-height:44px}
+  .compact .jersey{display:none}
+  .tools label{flex:1;min-width:140px}
+  .tools input{width:100%;min-width:0}
+  .sections.wrap .push{margin-left:0}
+  nav button{min-height:44px}
+}
+.comparison-note{margin:0 20px 18px;line-height:1.5}
+.matchup{table-layout:fixed;white-space:normal;margin-bottom:22px}
+.matchup tr,.matchup th{cursor:default}
+.matchup th,.matchup td{padding:10px 4px;font-size:14px;letter-spacing:0}
+.matchup th:first-child{padding-left:12px}
+.matchup tbody th{background:transparent;color:inherit}
+.matchup small{display:block;font-size:11px;margin-top:4px;font-weight:500}
+.matchup .winner{background:#e0f7eb;color:#075f44;font-weight:750}
+.matchup .winner small{color:inherit;font-weight:650}
+.compare-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 16px 18px}
+.compare-controls div{display:flex;background:#edf1f7;border-radius:10px;padding:3px}
+.compare-controls button{border:0;background:transparent;min-height:42px}
+.compare-controls [aria-pressed=true]{background:#13274c;color:white}
+.archive select,.archive button{max-width:100%;padding:6px 3px;min-height:42px;font-size:12px;color:#142033}
+.archive button{margin:4px auto;background:#e9f1ff;color:#225ec6;justify-content:center}
+.archive a{color:#225ec6;display:inline-block;padding:7px 0;font-size:12px}
+.season-list td,.season-list th{white-space:normal;font-size:12px;padding:6px 3px;height:auto;cursor:default}
+.model,.needs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;margin-bottom:16px;border-radius:12px;background:#122441;color:white}
+.model div{display:grid;gap:4px;flex:1;font-size:13px}
+.model b{font-size:21px}
+.model small{color:#c4d8fa}
+.model button{background:#203958;border-color:#55718f}
+section .model,.needs{margin:12px 16px 18px}
+.needs{background:#edf4ff;color:#244674}
+.needs small{width:100%;line-height:1.5;color:#425673}
+.needs [aria-pressed=true]{background:#1849a4;color:white}
+.fit{display:inline-block;color:#006444;background:#def7ed;padding:4px 7px;border-radius:5px;font-size:11px;white-space:normal}
+.track{display:block;width:88%;height:6px;margin:6px auto 0;border-radius:6px;background:#dde6ef;overflow:hidden}
+.track span{display:block;height:100%;background:#6382ae}
+.winner .track span{background:#078456}
+@media(max-width:740px){
+  .model button{width:100%;justify-content:center}
+  .player-table.compact [data-col="19"]{display:table-cell}
+  .compact td,.compact th{padding:6px 3px}
+  .compact .face{width:28px;height:28px}
+  .compact .player{gap:5px;overflow-wrap:anywhere}
+  .compact td:last-child button{font-size:12px}
+}
+.team-summary{margin:0 0 16px;padding:16px 20px}
+.team-summary h2{font-size:17px}
+.totals{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0;font-variant-numeric:tabular-nums}
+.totals small{display:block;font-size:11px;font-weight:600}
+.totals b{font-size:22px}
+.totals span:first-child b{color:#174daf}
+.total-note{margin:0 20px}
+.team>div{flex:1}
+.team .totals{grid-template-columns:repeat(3,1fr);margin-bottom:0;gap:4px}
+.team .totals b{font-size:14px}
+@media(max-width:740px){.totals{grid-template-columns:repeat(3,1fr)}}
+.signal,.prospect-row,.board-tools form,.compare-pick{display:flex;gap:6px;align-items:center}
+.signal small,.board-link{white-space:normal;overflow-wrap:anywhere}
+.star{font-size:24px;padding:0;min-width:40px;min-height:40px;justify-content:center;color:#875000;background:#fff8e7;border:0}
+.star[aria-pressed=true]{background:#ffe2a8}
+.board-tools{display:grid;gap:10px}
+.board-tools select{max-width:100%;width:100%}
+.board-tools input{border:1px solid #dce2eb;padding:10px;min-width:0;flex:1}
+.prospect-row{padding:8px 0;border-bottom:1px solid #e4e9ef}
+.prospect-row button:last-child,.compare-pick button{margin-left:auto}
+.compare-pick{padding:12px;background:#e3efff;border-radius:10px;margin:10px 0}
+.player-chart td:first-child,.player-chart th:first-child{text-align:center;padding:4px}
+.player-chart td:last-child .track span{background:#dc641f}
+.court-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:24px}
+.floor{position:relative;overflow:hidden;min-height:420px;background:repeating-linear-gradient(90deg,#e9b578 0 22px,#e2ae72 22px 44px);border:5px solid #192c48;border-radius:16px}
+.floor:before,.floor:after,.paint,.paint:before,.paint:after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:3px solid #fff9e9;pointer-events:none}
+.floor:before{width:88%;height:71%;border-radius:0 0 50% 50%;top:-6%}
+.floor:after{width:28%;height:30%;border-radius:50%;bottom:-16%}
+.paint{width:30%;height:37%;top:-3px;background:#183664aa}
+.paint:before{width:95%;aspect-ratio:1;bottom:0;transform:translate(-50%,50%);border-radius:50%}
+.paint:after{border-color:#ff7438;background:#fff6;top:10%;width:19px;height:19px;border-radius:50%}
+.court-player{flex-direction:column;justify-content:center;text-align:center;font-size:12px;gap:4px;cursor:grab;padding:7px 3px;overflow-wrap:anywhere;touch-action:none}
+.court-player img{pointer-events:none}
+.court-player.selected,.court-player.target{outline:4px solid #ff722a}
+.floor .court-player{position:absolute;z-index:1;width:29%;max-width:145px;transform:translate(-50%,-50%);background:#102542;color:white;border-color:#ffffff55;box-shadow:0 4px 10px #23170a40}
+.floor small{color:#ffcf90;font-weight:700}
+.floor [data-slot="0"]{top:82%;left:50%}
+.floor [data-slot="1"]{top:58%;left:17%}
+.floor [data-slot="2"]{top:58%;left:83%}
+.floor [data-slot="3"]{top:21%;left:21%}
+.floor [data-slot="4"]{top:24%;left:73%}
+.court-side .totals,.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.court-side h3{margin:12px 0}
+.subs{max-height:260px;overflow:auto;padding:5px;background:#f1f4fa;border-radius:10px}
+@media(max-width:800px){.court-layout{grid-template-columns:minmax(0,1fr)}.court-player{font-size:11px}.court-player small{font-size:11px}.subs{display:flex;overflow:auto}.subs button{min-width:96px;touch-action:pan-x}.signal small{font-size:11px}}
 </style>
-<header></header><main></main><center style="margin-bottom:24px"><a style="color:#526480" href="PortalGM.html" download>Download standalone simulator</a></center><dialog></dialog>
-<script src=lucide.js></script><script src=data.js></script><script src=app.js></script></html>
+<header></header><main></main><center style="margin-bottom:24px"><a style="color:#526480" href="PortalGM.html" download>Download standalone simulator (snapshot)</a></center><dialog></dialog>
+<script src=lucide.js></script><script src=data.js></script><script src=seasons.js></script><script src=league.js></script><script src=app.js></script></html>
