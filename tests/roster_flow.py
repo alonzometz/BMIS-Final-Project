@@ -253,7 +253,17 @@ def check_scouting(browser, url, width):
     page.get_by_label("Board name").fill("Top guards")
     page.get_by_role("button", name="Create", exact=True).click()
     page.get_by_role("button", name="Close").click()
-    page.get_by_role("combobox", name="Transfer likelihood").select_option("Low")
+    group = page.get_by_role("group", name="Transfer likelihood")
+    initial = page.locator("#count").inner_text()
+    for band in ["Higher", "Medium", "Unknown", "Low"]:
+        option = group.get_by_role("button", name=band, exact=True)
+        option.click()
+        expect(option).to_have_attribute("aria-pressed", "true")
+        labels = page.locator(".signal small").all_text_contents()
+        assert labels and all(label.startswith(band) for label in labels)
+    group.get_by_role("button", name="All", exact=True).click()
+    expect(page.locator("#count")).to_have_text(initial)
+    group.get_by_role("button", name="Low", exact=True).click()
     assert page.evaluate("""Object.keys(scores).some(id =>
         sourceRanks[P[id][0]].rank > 75 && scores[id].ovr < temper(gameRatings[id][0], P[id][9]*gameRatings[id][3]))""")
     for player in ("Quentin Coleman", "Tyler Tanner"):
